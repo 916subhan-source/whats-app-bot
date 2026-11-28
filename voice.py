@@ -7,6 +7,7 @@ from typing import Optional, Tuple
 ELEVENLABS_API_KEY = os.getenv("ELEVENLABS_API_KEY", "sk_b7b084c4e16db44e2e6252f31a7909034aab6ae55a4b7a23")
 DEEPGRAM_API_KEY = os.getenv("DEEPGRAM_API_KEY", "030f609e3a88cfda27c71885a7afadb5af5337e5")
 ASSEMBLYAI_API_KEY = os.getenv("ASSEMBLYAI_API_KEY", "fbebfb69d53748fea955bd8d8137cbe2")
+HF_API_KEY = os.getenv("HF_API_KEY", "")
 WHATSAPP_ACCESS_TOKEN = os.getenv("WHATSAPP_ACCESS_TOKEN")
 EVOLUTION_API_URL = os.getenv("EVOLUTION_API_URL")
 EVOLUTION_API_KEY = os.getenv("EVOLUTION_API_KEY")
@@ -171,6 +172,29 @@ async def transcribe_with_assemblyai(audio_bytes: bytes, mime_type: str, api_key
         print(f"[ASSEMBLYAI EXCEPTION] {e}")
     return None
 
+async def transcribe_with_huggingface(audio_bytes: bytes, mime_type: str, api_key: str) -> Optional[str]:
+    """Transcribes audio using Hugging Face Inference Router (Whisper Large v3 Turbo)."""
+    try:
+        url = "https://router.huggingface.co/hf-inference/models/openai/whisper-large-v3-turbo"
+        clean_mime = mime_type.split(";")[0].strip() or "audio/ogg"
+        headers = {
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": clean_mime
+        }
+        async with httpx.AsyncClient(timeout=20.0) as client:
+            res = await client.post(url, headers=headers, content=audio_bytes)
+            if res.status_code == 200:
+                data = res.json()
+                text = (data.get("text") or "").strip() if isinstance(data, dict) else ""
+                if text:
+                    print(f"[HF WHISPER OK] Transcribed: \"{text}\"")
+                    return text
+            else:
+                print(f"[HF WHISPER ERROR] Status {res.status_code}: {res.text[:200]}")
+    except Exception as e:
+        print(f"[HF WHISPER EXCEPTION] {e}")
+    return None
+
 async def transcribe_with_groq(audio_bytes: bytes, mime_type: str, api_key: str) -> Optional[str]:
     try:
         url = "https://api.groq.com/openai/v1/audio/transcriptions"
@@ -272,7 +296,14 @@ async def transcribe_audio_bytes(audio_bytes: bytes, mime_type: str = "audio/ogg
         if text:
             return text
 
-    # 4. Groq Whisper (ultra-fast transcription)
+    # 4. Hugging Face Whisper (Backup #3)
+    hf_key = os.getenv("HF_API_KEY") or HF_API_KEY
+    if hf_key:
+        text = await transcribe_with_huggingface(audio_bytes, use_mime, hf_key)
+        if text:
+            return text
+
+    # 5. Groq Whisper (ultra-fast transcription)
     groq_key = os.getenv("GROQ_API_KEY")
     if groq_key:
         text = await transcribe_with_groq(audio_bytes, use_mime, groq_key)
