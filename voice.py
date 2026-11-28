@@ -1,10 +1,12 @@
 import os
 import base64
+import asyncio
 import httpx
 from typing import Optional, Tuple
 
 ELEVENLABS_API_KEY = os.getenv("ELEVENLABS_API_KEY", "sk_b7b084c4e16db44e2e6252f31a7909034aab6ae55a4b7a23")
 DEEPGRAM_API_KEY = os.getenv("DEEPGRAM_API_KEY", "030f609e3a88cfda27c71885a7afadb5af5337e5")
+ASSEMBLYAI_API_KEY = os.getenv("ASSEMBLYAI_API_KEY", "fbebfb69d53748fea955bd8d8137cbe2")
 WHATSAPP_ACCESS_TOKEN = os.getenv("WHATSAPP_ACCESS_TOKEN")
 EVOLUTION_API_URL = os.getenv("EVOLUTION_API_URL")
 EVOLUTION_API_KEY = os.getenv("EVOLUTION_API_KEY")
@@ -124,6 +126,51 @@ async def transcribe_with_deepgram(audio_bytes: bytes, mime_type: str, api_key: 
         print(f"[DEEPGRAM EXCEPTION] {e}")
     return None
 
+async def transcribe_with_assemblyai(audio_bytes: bytes, mime_type: str, api_key: str) -> Optional[str]:
+    """Transcribes audio using AssemblyAI Universal STT API."""
+    try:
+        headers = {"authorization": api_key}
+        async with httpx.AsyncClient(timeout=20.0) as client:
+            up_res = await client.post("https://api.assemblyai.com/v2/upload", headers=headers, content=audio_bytes)
+            if up_res.status_code != 200:
+                print(f"[ASSEMBLYAI UPLOAD ERROR] Status {up_res.status_code}: {up_res.text[:200]}")
+                return None
+            upload_url = up_res.json().get("upload_url")
+            if not upload_url:
+                return None
+
+            tx_res = await client.post(
+                "https://api.assemblyai.com/v2/transcript",
+                headers=headers,
+                json={"audio_url": upload_url, "language_detection": True}
+            )
+            if tx_res.status_code != 200:
+                print(f"[ASSEMBLYAI SUBMIT ERROR] Status {tx_res.status_code}: {tx_res.text[:200]}")
+                return None
+            tx_id = tx_res.json().get("id")
+            if not tx_id:
+                return None
+
+            poll_url = f"https://api.assemblyai.com/v2/transcript/{tx_id}"
+            for _ in range(25):
+                await asyncio.sleep(0.7)
+                poll_res = await client.get(poll_url, headers=headers)
+                if poll_res.status_code == 200:
+                    data = poll_res.json()
+                    status = data.get("status")
+                    if status == "completed":
+                        text = (data.get("text") or "").strip()
+                        if text:
+                            print(f"[ASSEMBLYAI OK] Transcribed: \"{text}\"")
+                            return text
+                        return None
+                    elif status == "error":
+                        print(f"[ASSEMBLYAI ERROR] {data.get('error')}")
+                        return None
+    except Exception as e:
+        print(f"[ASSEMBLYAI EXCEPTION] {e}")
+    return None
+
 async def transcribe_with_groq(audio_bytes: bytes, mime_type: str, api_key: str) -> Optional[str]:
     try:
         url = "https://api.groq.com/openai/v1/audio/transcriptions"
@@ -218,7 +265,14 @@ async def transcribe_audio_bytes(audio_bytes: bytes, mime_type: str = "audio/ogg
         if text:
             return text
 
-    # 3. Groq Whisper (ultra-fast transcription)
+    # 3. AssemblyAI Universal (Backup #2)
+    assemblyai_key = os.getenv("ASSEMBLYAI_API_KEY") or ASSEMBLYAI_API_KEY
+    if assemblyai_key:
+        text = await transcribe_with_assemblyai(audio_bytes, use_mime, assemblyai_key)
+        if text:
+            return text
+
+    # 4. Groq Whisper (ultra-fast transcription)
     groq_key = os.getenv("GROQ_API_KEY")
     if groq_key:
         text = await transcribe_with_groq(audio_bytes, use_mime, groq_key)
