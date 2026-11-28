@@ -4,6 +4,7 @@ import httpx
 from typing import Optional, Tuple
 
 ELEVENLABS_API_KEY = os.getenv("ELEVENLABS_API_KEY", "sk_b7b084c4e16db44e2e6252f31a7909034aab6ae55a4b7a23")
+DEEPGRAM_API_KEY = os.getenv("DEEPGRAM_API_KEY", "030f609e3a88cfda27c71885a7afadb5af5337e5")
 WHATSAPP_ACCESS_TOKEN = os.getenv("WHATSAPP_ACCESS_TOKEN")
 EVOLUTION_API_URL = os.getenv("EVOLUTION_API_URL")
 EVOLUTION_API_KEY = os.getenv("EVOLUTION_API_KEY")
@@ -96,6 +97,33 @@ async def transcribe_with_elevenlabs(audio_bytes: bytes, mime_type: str, api_key
         print(f"[ELEVENLABS SCRIBE EXCEPTION] {e}")
     return None
 
+async def transcribe_with_deepgram(audio_bytes: bytes, mime_type: str, api_key: str) -> Optional[str]:
+    """Transcribes audio using Deepgram Nova-2 STT API."""
+    try:
+        url = "https://api.deepgram.com/v1/listen?model=nova-2&smart_format=true&detect_language=true"
+        clean_mime = mime_type.split(";")[0].strip() or "audio/ogg"
+        headers = {
+            "Authorization": f"Token {api_key}",
+            "Content-Type": clean_mime
+        }
+        async with httpx.AsyncClient(timeout=15.0) as client:
+            res = await client.post(url, headers=headers, content=audio_bytes)
+            if res.status_code == 200:
+                data = res.json()
+                channels = data.get("results", {}).get("channels", [])
+                if channels:
+                    alts = channels[0].get("alternatives", [])
+                    if alts:
+                        text = alts[0].get("transcript", "").strip()
+                        if text:
+                            print(f"[DEEPGRAM OK] Transcribed: \"{text}\"")
+                            return text
+            else:
+                print(f"[DEEPGRAM ERROR] Status {res.status_code}: {res.text[:200]}")
+    except Exception as e:
+        print(f"[DEEPGRAM EXCEPTION] {e}")
+    return None
+
 async def transcribe_with_groq(audio_bytes: bytes, mime_type: str, api_key: str) -> Optional[str]:
     try:
         url = "https://api.groq.com/openai/v1/audio/transcriptions"
@@ -183,7 +211,14 @@ async def transcribe_audio_bytes(audio_bytes: bytes, mime_type: str = "audio/ogg
         if text:
             return text
 
-    # 2. Groq Whisper (ultra-fast transcription)
+    # 2. Deepgram Nova-2 (Fast reliable backup)
+    deepgram_key = os.getenv("DEEPGRAM_API_KEY") or DEEPGRAM_API_KEY
+    if deepgram_key:
+        text = await transcribe_with_deepgram(audio_bytes, use_mime, deepgram_key)
+        if text:
+            return text
+
+    # 3. Groq Whisper (ultra-fast transcription)
     groq_key = os.getenv("GROQ_API_KEY")
     if groq_key:
         text = await transcribe_with_groq(audio_bytes, use_mime, groq_key)
