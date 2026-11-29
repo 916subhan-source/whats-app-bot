@@ -1,4 +1,5 @@
 import os
+import json
 import base64
 import asyncio
 import httpx
@@ -8,6 +9,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 ELEVENLABS_API_KEY = os.getenv("ELEVENLABS_API_KEY", "")
+SPEECHMATICS_API_KEY = os.getenv("SPEECHMATICS_API_KEY", "")
 DEEPGRAM_API_KEY = os.getenv("DEEPGRAM_API_KEY", "")
 ASSEMBLYAI_API_KEY = os.getenv("ASSEMBLYAI_API_KEY", "")
 HF_API_KEY = os.getenv("HF_API_KEY", "")
@@ -102,6 +104,54 @@ async def transcribe_with_elevenlabs(audio_bytes: bytes, mime_type: str, api_key
                 print(f"[ELEVENLABS SCRIBE ERROR] Status {res.status_code}: {res.text}")
     except Exception as e:
         print(f"[ELEVENLABS SCRIBE EXCEPTION] {e}")
+    return None
+
+async def transcribe_with_speechmatics(audio_bytes: bytes, mime_type: str, api_key: str) -> Optional[str]:
+    """Transcribes audio using Speechmatics ASR API (Urdu & English support)."""
+    try:
+        url = "https://asr.api.speechmatics.com/v2/jobs/"
+        headers = {"Authorization": f"Bearer {api_key}"}
+        ext = "ogg" if "ogg" in mime_type else ("mp3" if "mp3" in mime_type else "wav")
+        clean_mime = mime_type.split(";")[0].strip() or "audio/ogg"
+        config = {
+            "type": "transcription",
+            "transcription_config": {
+                "language": "auto",
+                "operating_point": "enhanced"
+            }
+        }
+        files = {
+            "data_file": (f"audio.{ext}", audio_bytes, clean_mime),
+            "config": (None, json.dumps(config), "application/json")
+        }
+        async with httpx.AsyncClient(timeout=20.0) as client:
+            res = await client.post(url, headers=headers, files=files)
+            if res.status_code != 201:
+                print(f"[SPEECHMATICS SUBMIT ERROR] Status {res.status_code}: {res.text[:200]}")
+                return None
+            job_id = res.json().get("id")
+            if not job_id:
+                return None
+
+            poll_url = f"https://asr.api.speechmatics.com/v2/jobs/{job_id}"
+            for _ in range(25):
+                await asyncio.sleep(0.8)
+                poll_res = await client.get(poll_url, headers=headers)
+                if poll_res.status_code == 200:
+                    status = poll_res.json().get("job", {}).get("status")
+                    if status == "done":
+                        tx_res = await client.get(f"{poll_url}/transcript?format=txt", headers=headers)
+                        if tx_res.status_code == 200:
+                            text = tx_res.text.strip()
+                            if text:
+                                print(f"[SPEECHMATICS OK] Transcribed: \"{text}\"")
+                                return text
+                        return None
+                    elif status == "rejected":
+                        print(f"[SPEECHMATICS WARN] Job rejected: {poll_res.text[:200]}")
+                        return None
+    except Exception as e:
+        print(f"[SPEECHMATICS EXCEPTION] {e}")
     return None
 
 async def transcribe_with_deepgram(audio_bytes: bytes, mime_type: str, api_key: str) -> Optional[str]:
@@ -286,7 +336,14 @@ async def transcribe_audio_bytes(audio_bytes: bytes, mime_type: str = "audio/ogg
         if text:
             return text
 
-    # 2. Deepgram Nova-2 (Fast reliable backup)
+    # 2. Speechmatics Enhanced (Ultra-high accuracy multilingual & Urdu)
+    speechmatics_key = os.getenv("SPEECHMATICS_API_KEY") or SPEECHMATICS_API_KEY
+    if speechmatics_key:
+        text = await transcribe_with_speechmatics(audio_bytes, use_mime, speechmatics_key)
+        if text:
+            return text
+
+    # 3. Deepgram Nova-2 (Fast reliable backup)
     deepgram_key = os.getenv("DEEPGRAM_API_KEY") or DEEPGRAM_API_KEY
     if deepgram_key:
         text = await transcribe_with_deepgram(audio_bytes, use_mime, deepgram_key)
