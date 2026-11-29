@@ -414,28 +414,38 @@ def extract_name_and_address(text: str):
         return None, None
     t = text.strip()
 
-    # Pattern: "subhan aur adress muryali mod" or "subhan aur address muryali mod"
-    m = re.search(r"^(?:naam\s+)?([a-zA-Z\s]+?)\s+(?:aur|and|,)\s+(?:adress|address|addres|adrs)\s+(.+)$", t, re.IGNORECASE)
-    if m:
-        return m.group(1).strip(), m.group(2).strip()
+    name = None
+    address = None
 
-    # Pattern: "naam subhan address muryali mod"
-    m2 = re.search(r"naam\s+([a-zA-Z\s]+?)\s+(?:adress|address|addres|adrs)\s+(.+)$", t, re.IGNORECASE)
-    if m2:
-        return m2.group(1).strip(), m2.group(2).strip()
+    # 1. Extract customer name if pattern exists: "customer name subhan", "naam subhan", "name is subhan"
+    name_m = re.search(r"\b(?:customer\s+name|cust\s+name|naam|name)\s*(?:hai|is|:)?\s*([a-zA-Z\u0600-\u06FF]+)", t, re.IGNORECASE)
+    if name_m:
+        name = name_m.group(1).strip()
 
-    # Pattern: "address muryali mod naam subhan"
-    m3 = re.search(r"(?:adress|address|addres|adrs)\s+(.+?)\s+(?:aur|and|,)?\s*naam\s+([a-zA-Z\s]+)$", t, re.IGNORECASE)
-    if m3:
-        return m3.group(2).strip(), m3.group(1).strip()
+    # 2. Extract address if pattern exists: "delivery address muryali mod", "address muryali mod", "adress muryali mod"
+    addr_m = re.search(r"\b(?:delivery\s+address|delivery\s+adress|address|adress|adrs)\s*(?:hai|is|:|,)?\s*([^,\.\n]+?)(?:\s*(?:hai|he|aur|and|customer|naam|$))", t, re.IGNORECASE)
+    if addr_m:
+        candidate_addr = addr_m.group(1).strip()
+        candidate_addr = re.sub(r"[\s,\.]*(?:ہے|اور|aur|and|hai|he)+[\s,\.]*", " ", candidate_addr).strip()
+        if len(candidate_addr) >= 3 and not any(w == candidate_addr.lower() for w in ["hai", "kya", "batao", "dein", "send"]):
+            address = candidate_addr
 
-    # Pattern: "subhan, takeaway" or "takeaway subhan"
+    # 3. Handle earlier simple pattern: "subhan aur address muryali mod"
+    if not name or not address:
+        m = re.search(r"^(?:naam\s+)?([a-zA-Z\u0600-\u06FF\s]+?)\s+(?:aur|and|,)\s+(?:adress|address|addres|adrs)\s+(.+)$", t, re.IGNORECASE)
+        if m:
+            name = name or m.group(1).strip()
+            cand = m.group(2).strip()
+            address = address or re.sub(r"[\s,\.]*(?:ہے|اور|aur|and|hai|he)+[\s,\.]*", " ", cand).strip()
+
+    # 4. Handle: "subhan, takeaway" or "takeaway subhan"
     if "takeaway" in t.lower() or "pickup" in t.lower():
         clean_t = re.sub(r"\b(?:takeaway|take\s*away|pickup|pick\s*up|aur|and|,)\b", "", t, flags=re.IGNORECASE).strip()
         if clean_t and len(clean_t) < 20:
-            return clean_t, "Circular Road, Opp. Stylo Center, D.I. Khan (Takeaway / Self-Pickup 🛍️)"
+            name = name or clean_t
+        address = "Circular Road, Opp. Stylo Center, D.I. Khan (Takeaway / Self-Pickup 🛍️)"
 
-    return None, None
+    return name, address
 
 def create_order_summary_slip(customer_name: str, phone_number: str, address: str, cart: dict, special_notes: str = None, order_type: str = None) -> str:
     formatted_phone = format_phone_number(phone_number)
@@ -909,6 +919,31 @@ async def generate_human_fallback(phone_number: str, message_text: str, customer
     # 0B. Check if customer is responding to Upsell: "Kya aap kuch aur add karna chahenge? 😊"
     # (Must check BEFORE the confirmation block so "nahi" doesn't get treated as a cancel)
     if cart.get("step") == "ask_upsell" and cart.get("items"):
+        c_name, c_addr = extract_name_and_address(text)
+        has_any_addr = bool(c_addr) or has_explicit_address or is_takeaway_text(text)
+        if is_negative_or_done(text) and has_any_addr:
+            items_summary = ", ".join([f"{i['name']}" for i in cart.get("items", [])])
+            _, _, total = format_cart_summary(cart)
+            if is_takeaway_text(text):
+                cart["order_type"] = "takeaway"
+                cart["address"] = "Circular Road, Opp. Stylo Center, D.I. Khan (Takeaway / Self-Pickup 🛍️)"
+                if c_name:
+                    cart["customer_name"] = c_name
+                cart["step"] = "ask_confirm"
+                cart["awaiting_confirmation"] = True
+                await save_cart(phone_number, cart)
+                return f"Aapka order: *{items_summary}* (Takeaway). Total Rs. {total}. Kya main aapka order confirm kar doon? 😊"
+            else:
+                cart["order_type"] = "delivery"
+                active_addr = c_addr if c_addr else extract_clean_address(message_text)
+                cart["address"] = active_addr
+                if c_name:
+                    cart["customer_name"] = c_name
+                cart["step"] = "ask_confirm"
+                cart["awaiting_confirmation"] = True
+                await save_cart(phone_number, cart)
+                return f"Aapka order: *{items_summary}*. Total Rs. {total}. Kya main aapka order confirm kar doon? 😊"
+
         if is_negative_or_done(text):
             cart["step"] = "ask_type_and_addr"
             await save_cart(phone_number, cart)
@@ -1153,7 +1188,11 @@ async def generate_human_fallback(phone_number: str, message_text: str, customer
         return f"Theek hai, aapka order cancel kar diya gaya."
 
     # 6. Location / Timings / Payments
-    if any(k in text for k in ["location", "kahan", "address", "adrs", "kidhar", "kider", "kaha par", "dukan kahan", "shop kahan"]):
+    is_asking_restaurant_location = (
+        any(k in text for k in ["dukan kahan", "shop kahan", "restaurant kahan", "kahan par hai", "kahan hai", "location kya", "kidhar hai", "kidhar ho", "kaha par hai"])
+        or (any(k in text for k in ["location", "address", "adrs"]) and any(k in text for k in ["aapki", "apki", "kya", "batao", "bataen", "bataein", "shop", "restaurant"]) and not any(k in text for k in ["delivery", "mera", "meri", "subhan", "mod", "mor", "road", "gali"]))
+    )
+    if is_asking_restaurant_location:
         return "Opposite Stylo Shopping Center, Circular Road, D.I. Khan par hamara restaurant hai."
 
     if any(k in text for k in ["timing", "timings", "time", "kab tak", "open", "khula", "band", "close", "khulta", "kab band"]):
@@ -1760,6 +1799,8 @@ async def process_message(phone_number: str, message_text: str, customer_name: s
             print(f"[GEMINI ERROR] {e}")
 
     if ai_reply:
+        # Strip out any model prefixes like "Character:", "Assistant:", "AI:", etc.
+        ai_reply = re.sub(r"^(?:Character|Assistant|Bot|AI|Model)\s*:\s*", "", ai_reply, flags=re.IGNORECASE).strip()
         # Strip out any legacy payment lines to keep template 100% clean and elegant
         ai_reply = re.sub(r"^[ \t]*[^\w\n]*(?:\bpayment\b|\beasypaisa\b|\bcash on delivery\b)[^\n]*\n?", "", ai_reply, flags=re.IGNORECASE | re.MULTILINE).strip()
 
