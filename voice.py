@@ -3,11 +3,15 @@ import base64
 import asyncio
 import httpx
 from typing import Optional, Tuple
+from dotenv import load_dotenv
 
-ELEVENLABS_API_KEY = os.getenv("ELEVENLABS_API_KEY", "sk_b7b084c4e16db44e2e6252f31a7909034aab6ae55a4b7a23")
-DEEPGRAM_API_KEY = os.getenv("DEEPGRAM_API_KEY", "030f609e3a88cfda27c71885a7afadb5af5337e5")
-ASSEMBLYAI_API_KEY = os.getenv("ASSEMBLYAI_API_KEY", "fbebfb69d53748fea955bd8d8137cbe2")
+load_dotenv()
+
+ELEVENLABS_API_KEY = os.getenv("ELEVENLABS_API_KEY", "")
+DEEPGRAM_API_KEY = os.getenv("DEEPGRAM_API_KEY", "")
+ASSEMBLYAI_API_KEY = os.getenv("ASSEMBLYAI_API_KEY", "")
 HF_API_KEY = os.getenv("HF_API_KEY", "")
+GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 WHATSAPP_ACCESS_TOKEN = os.getenv("WHATSAPP_ACCESS_TOKEN")
 EVOLUTION_API_URL = os.getenv("EVOLUTION_API_URL")
 EVOLUTION_API_KEY = os.getenv("EVOLUTION_API_KEY")
@@ -304,13 +308,13 @@ async def transcribe_audio_bytes(audio_bytes: bytes, mime_type: str = "audio/ogg
             return text
 
     # 5. Groq Whisper (ultra-fast transcription)
-    groq_key = os.getenv("GROQ_API_KEY")
+    groq_key = os.getenv("GROQ_API_KEY") or GROQ_API_KEY
     if groq_key:
         text = await transcribe_with_groq(audio_bytes, use_mime, groq_key)
         if text:
             return text
 
-    # 3. Gemini Multimodal Audio
+    # 6. Gemini Multimodal Audio
     gemini_key = os.getenv("GEMINI_API_KEY")
     if gemini_key:
         text = await transcribe_with_gemini(audio_bytes, use_mime, gemini_key)
