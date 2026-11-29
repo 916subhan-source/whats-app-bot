@@ -325,6 +325,75 @@ async def transcribe_with_gemini(audio_bytes: bytes, mime_type: str, api_key: st
             print(f"[GEMINI AUDIO ERROR] {model}: {e}")
     return None
 
+async def transcribe_with_aws(audio_bytes: bytes, mime_type: str) -> Optional[str]:
+    """Transcribes audio using Amazon Transcribe on your AWS project."""
+    try:
+        import boto3
+        import uuid
+        
+        aws_key = os.getenv("AWS_ACCESS_KEY_ID")
+        aws_secret = os.getenv("AWS_SECRET_ACCESS_KEY")
+        aws_region = os.getenv("AWS_DEFAULT_REGION", "ap-southeast-2")
+        bucket_name = os.getenv("AWS_S3_VOICE_BUCKET", "cherry-peri-voice-733437129593")
+        
+        if not (aws_key and aws_secret):
+            return None
+            
+        session = boto3.Session(
+            aws_access_key_id=aws_key,
+            aws_secret_access_key=aws_secret,
+            region_name=aws_region
+        )
+        s3 = session.client('s3')
+        transcribe = session.client('transcribe')
+        
+        ext = "ogg" if "ogg" in mime_type else ("mp3" if "mp3" in mime_type else "wav")
+        file_key = f"voice_notes/{uuid.uuid4().hex}.{ext}"
+        
+        # 1. Upload audio bytes to S3 bucket
+        s3.put_object(Bucket=bucket_name, Key=file_key, Body=audio_bytes)
+        s3_uri = f"s3://{bucket_name}/{file_key}"
+        
+        # 2. Start Transcribe Job
+        job_name = f"cp_job_{uuid.uuid4().hex[:12]}"
+        transcribe.start_transcription_job(
+            TranscriptionJobName=job_name,
+            Media={'MediaFileUri': s3_uri},
+            MediaFormat=ext,
+            IdentifyLanguage=True,
+            LanguageOptions=['ur-PK', 'ur-IN', 'en-US', 'en-GB']
+        )
+        
+        # 3. Poll for completion
+        for _ in range(30):
+            await asyncio.sleep(1.0)
+            res = transcribe.get_transcription_job(TranscriptionJobName=job_name)
+            job = res.get('TranscriptionJob', {})
+            status = job.get('TranscriptionJobStatus')
+            if status == 'COMPLETED':
+                transcript_url = job.get('Transcript', {}).get('TranscriptFileUri')
+                if transcript_url:
+                    async with httpx.AsyncClient(timeout=10.0) as client:
+                        tr_res = await client.get(transcript_url)
+                        if tr_res.status_code == 200:
+                            tr_json = tr_res.json()
+                            transcripts = tr_json.get('results', {}).get('transcripts', [])
+                            if transcripts:
+                                text = transcripts[0].get('transcript', '').strip()
+                                print(f"[AWS TRANSCRIBE OK] Transcribed: \"{text}\"")
+                                try:
+                                    s3.delete_object(Bucket=bucket_name, Key=file_key)
+                                except Exception:
+                                    pass
+                                return text
+                return None
+            elif status == 'FAILED':
+                print(f"[AWS TRANSCRIBE FAILED] {job.get('FailureReason')}")
+                return None
+    except Exception as e:
+        print(f"[AWS TRANSCRIBE EXCEPTION] {e}")
+    return None
+
 async def transcribe_audio_bytes(audio_bytes: bytes, mime_type: str = "audio/ogg") -> Optional[str]:
     """Transcribes raw audio bytes using the best available configured speech-to-text provider."""
     use_mime = mime_type or "audio/ogg"
@@ -375,6 +444,12 @@ async def transcribe_audio_bytes(audio_bytes: bytes, mime_type: str = "audio/ogg
     gemini_key = os.getenv("GEMINI_API_KEY")
     if gemini_key:
         text = await transcribe_with_gemini(audio_bytes, use_mime, gemini_key)
+        if text:
+            return text
+
+    # 7. Amazon Transcribe (AWS Project Cloud Transcription)
+    if os.getenv("AWS_ACCESS_KEY_ID") and os.getenv("AWS_SECRET_ACCESS_KEY"):
+        text = await transcribe_with_aws(audio_bytes, use_mime)
         if text:
             return text
 
