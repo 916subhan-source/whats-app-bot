@@ -144,14 +144,20 @@ def build_system_instruction(customer_name: str, phone_number: str) -> str:
 Customer: {customer_name} ({formatted_phone})
 
 CRITICAL RULES:
-1. DEALS 1-26: All items & sizes in Deals are ALREADY FIXED. Accept immediately. NEVER ask size or burger flavor for any deal. Ask delivery address if not known.
+1. DEALS 1-26: All items & sizes in Deals are ALREADY FIXED. Accept immediately. NEVER ask size or burger flavor for any deal.
 2. STANDALONE ITEMS: Only ask size if standalone pizza has no size (Small Rs.450, Med Rs.750, Large Rs.1100, XL Rs.1700).
 3. SPECIAL NOTES: If customer gives instructions ("cheese kam", "kam sauce", "spicy"), warmly acknowledge and include in the slip!
 4. KEEP CHAT SHORT & FAST: For normal replies, use 1 to 3 friendly sentences in sweet Roman Urdu / English.
-5. ZERO PAYMENT MENTION: Never mention payment method, Easypaisa, or Cash on Delivery. Delivery charges are NOT free; rider collects at delivery time.
-6. TWO-STEP CONFIRMATION (EXACT WHATSAPP TEMPLATE):
-   - STEP 1 (ORDER SUMMARY): When items & delivery address are ready, DO NOT confirm yet. Reply with ONLY this exact template:
+5. ZERO PAYMENT MENTION: Never mention payment method, Easypaisa, or Cash on Delivery. Rider collects at delivery time (or counter for takeaway).
+6. ORDER TYPE (DELIVERY VS. TAKEAWAY):
+   - If customer says "takeaway", "take away", "pickup", "pick up", "khud aa raha", "khud lene", "parcel", or "pack kar dein":
+     * This is a TAKEAWAY order! NEVER ask for a delivery address!
+     * Delivery Charges: Rs. 0 (Self-Pickup), Ready Time: 15-20 mins, Pickup Location: Circular Road, Opp. Stylo Center, D.I. Khan.
+   - For delivery orders: Ask delivery address if not known. Delivery charges payable to rider.
+7. TWO-STEP CONFIRMATION (EXACT WHATSAPP TEMPLATES):
+   - STEP 1 (ORDER SUMMARY): When items are ready (and address for delivery), reply with ONLY this exact template:
 
+[For Delivery:]
 *{clean_name}*
 📋 *Order Summary*
 ────────────────────
@@ -169,8 +175,28 @@ CRITICAL RULES:
 👉 *Kya aap is order ko confirm karte hain?*
 (Order finalize karne ke liye please *'Yes / Haan'* ya *'Confirm'* reply karein.)
 
-   - STEP 2 (ORDER CONFIRMED): ONLY after customer replies "Yes/Haan/Confirm/OK/Theek hai/Bhej dein", reply with ONLY this exact template:
+[For Takeaway / Pickup:]
+*{clean_name}*
+📋 *Takeaway Order Summary* 🛍️
+────────────────────
+👤 *Customer:* {customer_name} | {formatted_phone}
+🏷️ *Order Type:* Takeaway / Self-Pickup
+📍 *Pickup Location:* Circular Road, Opp. Stylo Center, D.I. Khan
 
+🍽️ *Items:*
+• [Qty]x [Item/Deal Name] — Rs. [Item Price x Qty]
+[If special instructions exist, add: 📝 *Special Note:* [Instructions]]
+
+💰 *Food Total:* Rs. [Total]
+🛵 *Delivery Charges:* Rs. 0 (Self-Pickup)
+⏱️ *Ready Time:* 15–20 mins
+────────────────────
+👉 *Kya aap is order ko confirm karte hain?*
+(Order confirm karne ke liye please *'Yes / Haan'* ya *'Confirm'* reply karein.)
+
+   - STEP 2 (ORDER CONFIRMED): ONLY after customer replies "Yes/Haan/Confirm/OK/Theek hai/Bhej dein":
+
+[For Delivery Confirmed:]
 *{clean_name}*
 Order #FE-[Random 4 Digits] Confirmed ✅
 ────────────────────
@@ -186,6 +212,24 @@ Order #FE-[Random 4 Digits] Confirmed ✅
 ⏱️ *Estimated Time:* {RESTAURANT_INFO['estimatedTime']}
 ────────────────────
 Aap ka order kitchen mein bhej diya gaya hai aur jald deliver hoga. Shukriya! 🛵
+
+[For Takeaway Confirmed:]
+*{clean_name}*
+Order #FE-[Random 4 Digits] Confirmed (Takeaway) ✅
+────────────────────
+👤 *Customer:* {customer_name} | {formatted_phone}
+🏷️ *Order Type:* Takeaway / Self-Pickup 🛍️
+📍 *Pickup Location:* Circular Road, Opp. Stylo Center, D.I. Khan
+
+🍽️ *Items:*
+• [Qty]x [Item/Deal Name] — Rs. [Item Price x Qty]
+[If special instructions exist, add: 📝 *Special Note:* [Instructions]]
+
+💰 *Food Total:* Rs. [Total]
+🛵 *Delivery Charges:* Rs. 0 (Self-Pickup)
+⏱️ *Ready Time:* 15–20 mins
+────────────────────
+Aap ka order kitchen mein laga diya gaya hai. 15-20 minute mein hamare counter se pick kar sakte hain. Shukriya! 🛍️
 
 MENU:
 {menu_knowledge_base}"""
@@ -351,17 +395,43 @@ def detect_special_notes(raw_text: str) -> Optional[str]:
         return ", ".join(notes)
     return None
 
-def create_order_summary_slip(customer_name: str, phone_number: str, address: str, cart: dict, special_notes: str = None) -> str:
+def is_takeaway_text(text: str) -> bool:
+    if not text:
+        return False
+    return bool(re.search(r"\b(take\s*away|takeaway|pickup|pick\s*up|self[- ]?pickup|khud\s*aa|khud\s*lene|counter\s*se|restaurant\s*se\s*lena|parcel|pack\s*kar\s*d[ei]n|khud\s*aunga|khud\s*aonga|khud\s*uthana)\b", text.lower()))
+
+def create_order_summary_slip(customer_name: str, phone_number: str, address: str, cart: dict, special_notes: str = None, order_type: str = None) -> str:
     formatted_phone = format_phone_number(phone_number)
     items_list, subtotal, total = format_cart_summary(cart)
     if not items_list:
         items_list = "• Order items discussed in chat"
     clean_name = RESTAURANT_INFO["name"].replace("🍕", "").strip().title()
 
+    is_takeaway = (order_type == "takeaway") or is_takeaway_text(address) or (cart and cart.get("order_type") == "takeaway")
+
     note_line = ""
-    active_note = special_notes or cart.get("special_notes")
+    active_note = special_notes or (cart.get("special_notes") if cart else None)
     if active_note:
         note_line = f"📝 *Special Note:* {active_note.strip()}\n"
+
+    if is_takeaway:
+        return (
+            f"*{clean_name}*\n"
+            f"📋 *Takeaway Order Summary* 🛍️\n"
+            f"────────────────────\n"
+            f"👤 *Customer:* {customer_name} | {formatted_phone}\n"
+            f"🏷️ *Order Type:* Takeaway / Self-Pickup\n"
+            f"📍 *Pickup Location:* Circular Road, Opp. Stylo Center, D.I. Khan\n\n"
+            f"🍽️ *Items:*\n"
+            f"{items_list}\n"
+            f"{note_line}"
+            f"💰 *Food Total:* Rs. {total}\n"
+            f"🛵 *Delivery Charges:* Rs. 0 (Self-Pickup)\n"
+            f"⏱️ *Ready Time:* 15–20 mins\n"
+            f"────────────────────\n"
+            f"👉 *Kya aap is order ko confirm karte hain?*\n"
+            f"(Order confirm karne ke liye please *'Yes / Haan'* ya *'Confirm'* reply karein.)"
+        )
 
     return (
         f"*{clean_name}*\n"
@@ -371,7 +441,7 @@ def create_order_summary_slip(customer_name: str, phone_number: str, address: st
         f"📍 *Delivery Address:* {address.strip()}\n\n"
         f"🍽️ *Items:*\n"
         f"{items_list}\n"
-        f"{note_line}\n"
+        f"{note_line}"
         f"💰 *Food Total:* Rs. {total}\n"
         f"🛵 *Delivery Charges:* Payable to rider at delivery time\n"
         f"⏱️ *Estimated Time:* {RESTAURANT_INFO['estimatedTime']}\n"
@@ -380,17 +450,37 @@ def create_order_summary_slip(customer_name: str, phone_number: str, address: st
         f"(Order finalize karne ke liye please *'Yes / Haan'* ya *'Confirm'* reply karein.)"
     )
 
-def create_order_placement_slip(order_id: str, customer_name: str, phone_number: str, address: str, cart: dict, special_notes: str = None) -> str:
+def create_order_placement_slip(order_id: str, customer_name: str, phone_number: str, address: str, cart: dict, special_notes: str = None, order_type: str = None) -> str:
     formatted_phone = format_phone_number(phone_number)
     items_list, subtotal, total = format_cart_summary(cart)
     if not items_list:
         items_list = "• Order items discussed in chat"
     clean_name = RESTAURANT_INFO["name"].replace("🍕", "").strip().title()
 
+    is_takeaway = (order_type == "takeaway") or is_takeaway_text(address) or (cart and cart.get("order_type") == "takeaway")
+
     note_line = ""
-    active_note = special_notes or cart.get("special_notes")
+    active_note = special_notes or (cart.get("special_notes") if cart else None)
     if active_note:
         note_line = f"📝 *Special Note:* {active_note.strip()}\n"
+
+    if is_takeaway:
+        return (
+            f"*{clean_name}*\n"
+            f"Order {order_id} Confirmed (Takeaway) ✅\n"
+            f"────────────────────\n"
+            f"👤 *Customer:* {customer_name} | {formatted_phone}\n"
+            f"🏷️ *Order Type:* Takeaway / Self-Pickup 🛍️\n"
+            f"📍 *Pickup Location:* Circular Road, Opp. Stylo Center, D.I. Khan\n\n"
+            f"🍽️ *Items:*\n"
+            f"{items_list}\n"
+            f"{note_line}"
+            f"💰 *Food Total:* Rs. {total}\n"
+            f"🛵 *Delivery Charges:* Rs. 0 (Self-Pickup)\n"
+            f"⏱️ *Ready Time:* 15–20 mins\n"
+            f"────────────────────\n"
+            f"Aap ka order kitchen mein laga diya gaya hai. 15-20 minute mein hamare counter se pick kar sakte hain. Shukriya! 🛍️"
+        )
 
     return (
         f"*{clean_name}*\n"
@@ -400,7 +490,7 @@ def create_order_placement_slip(order_id: str, customer_name: str, phone_number:
         f"📍 *Delivery Address:* {address.strip()}\n\n"
         f"🍽️ *Items:*\n"
         f"{items_list}\n"
-        f"{note_line}\n"
+        f"{note_line}"
         f"💰 *Food Total:* Rs. {total}\n"
         f"🛵 *Delivery Charges:* Payable to rider at delivery time\n"
         f"⏱️ *Estimated Time:* {RESTAURANT_INFO['estimatedTime']}\n"
@@ -1201,15 +1291,19 @@ async def generate_human_fallback(phone_number: str, message_text: str, customer
 
         items_summary = ", ".join([f"{i['quantity']}x {i['name']}" for i in cart["items"]])
 
-        # Check if customer sent address now OR previously during a clarification turn
+        # Check if customer sent address now OR previously OR chose takeaway
         active_address = None
-        if has_explicit_address:
+        if is_takeaway_text(text) or cart.get("order_type") == "takeaway":
+            active_address = "Takeaway / Self-Pickup (Counter)"
+            cart["order_type"] = "takeaway"
+            cart["address"] = active_address
+        elif has_explicit_address:
             active_address = extract_clean_address(message_text)
             cart["address"] = active_address
         elif cart.get("address"):
             active_address = cart["address"]
 
-        # If customer provided address (now or previously), generate Order Summary first and ask confirmation!
+        # If customer provided address or takeaway (now or previously), generate Order Summary first and ask confirmation!
         if active_address:
             summary_text = create_order_summary_slip(customer_name, phone_number, active_address, cart)
             cart["address"] = active_address
@@ -1223,9 +1317,21 @@ async def generate_human_fallback(phone_number: str, message_text: str, customer
 
         cart["awaiting_address"] = True
         await save_cart(phone_number, cart)
-        return f"Order note ho gaya ({items_summary})! Delivery address send karein please."
+        return f"Order note ho gaya ({items_summary})! Delivery address send karein please (ya batayein agar takeaway hai)."
 
-    # D. Address Provided for Existing Cart Items -> Show Order Summary & Ask Confirmation
+    # D. Address or Takeaway Provided for Existing Cart Items -> Show Order Summary & Ask Confirmation
+    if cart.get("items") and is_takeaway_text(text):
+        cart["order_type"] = "takeaway"
+        cart["address"] = "Takeaway / Self-Pickup (Counter)"
+        cart["awaiting_address"] = False
+        cart["awaiting_confirmation"] = True
+        summary_text = create_order_summary_slip(customer_name, phone_number, cart["address"], cart, order_type="takeaway")
+        await save_cart(phone_number, cart)
+        return {
+            "text": summary_text,
+            "order_confirmed": False
+        }
+
     is_waiting = cart.get("awaiting_address", False)
     valid_address_provided = has_explicit_address or (is_waiting and not is_food_or_size and len(text.strip()) >= 3)
 
@@ -1339,10 +1445,13 @@ async def process_message(phone_number: str, message_text: str, customer_name: s
         items_list, subtotal, total = format_cart_summary(cart)
         delivery_address = cart["address"]
         special_notes = cart.get("special_notes") or ""
-        confirmed_slip = create_order_placement_slip(order_id, customer_name, phone_number, delivery_address, cart, special_notes)
+        is_takeaway = (cart.get("order_type") == "takeaway") or is_takeaway_text(delivery_address)
+        order_type = "takeaway" if is_takeaway else "delivery"
+        confirmed_slip = create_order_placement_slip(order_id, customer_name, phone_number, delivery_address, cart, special_notes, order_type=order_type)
 
         cart["awaiting_confirmation"] = False
         cart["awaiting_address"] = False
+        cart["order_type"] = "delivery"
         cart["items"] = []
         cart["address"] = None
         cart["special_notes"] = ""
@@ -1359,6 +1468,7 @@ async def process_message(phone_number: str, message_text: str, customer_name: s
             "subtotal": subtotal,
             "delivery_fee": 0,
             "total": total,
+            "order_type": order_type,
             "slip": confirmed_slip
         }
         return {
@@ -1367,6 +1477,15 @@ async def process_message(phone_number: str, message_text: str, customer_name: s
             "order_details": order_details,
             "send_menu_images": False
         }
+
+    # Record any takeaway/pickup intent
+    if is_takeaway_text(message_text):
+        cart_ta = await get_cart(phone_number)
+        cart_ta["order_type"] = "takeaway"
+        if not cart_ta.get("address"):
+            cart_ta["address"] = "Takeaway / Self-Pickup (Counter)"
+            cart_ta["awaiting_address"] = False
+        await save_cart(phone_number, cart_ta)
 
     # 1. Direct Item Price & Large Quantity Math Calculator (100% accurate, 0ms, no menu images)
     price_reply = analyze_item_price_and_calc(clean_text)
@@ -1495,6 +1614,17 @@ async def process_message(phone_number: str, message_text: str, customer_name: s
                     if note_match:
                         special_notes = note_match.group(1).strip()
 
+                is_takeaway = (
+                    "takeaway" in ai_reply.lower() 
+                    or "self-pickup" in ai_reply.lower() 
+                    or is_takeaway_text(delivery_address) 
+                    or is_takeaway_text(message_text)
+                    or (cart and cart.get("order_type") == "takeaway")
+                )
+                order_type = "takeaway" if is_takeaway else "delivery"
+                if is_takeaway and (not delivery_address or delivery_address == message_text):
+                    delivery_address = "Takeaway / Self-Pickup (Counter)"
+
                 order_details = {
                     "order_id": order_id,
                     "customer_name": customer_name,
@@ -1505,6 +1635,8 @@ async def process_message(phone_number: str, message_text: str, customer_name: s
                     "subtotal": subtotal,
                     "delivery_fee": 0,
                     "total": total,
+                    "order_type": order_type,
+                    "slip": ai_reply
                 }
                 cart["items"] = []
                 cart["address"] = None

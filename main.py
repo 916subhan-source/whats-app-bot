@@ -317,6 +317,7 @@ async def mark_as_read(message_id: str):
 
 async def dispatch_kitchen_order(details: dict, order_slip: str, customer_name: str, from_number: str):
     # 1. Save to Database (SQLite & PostgreSQL)
+    order_type = details.get("order_type", "delivery")
     try:
         order_payload = {
             "order_id": details.get("order_id", "Order"),
@@ -327,10 +328,11 @@ async def dispatch_kitchen_order(details: dict, order_slip: str, customer_name: 
             "subtotal": details.get("subtotal", 0),
             "delivery_fee": details.get("delivery_fee", 0),
             "total": details.get("total", 0),
+            "order_type": order_type,
             "slip": order_slip
         }
         db_save_order(order_payload)
-        print(f"[DB ORDER] Order {order_payload['order_id']} saved to database!")
+        print(f"[DB ORDER] Order {order_payload['order_id']} ({order_type}) saved to database!")
     except Exception as db_err:
         print(f"[DB ORDER ERROR] {db_err}")
 
@@ -338,11 +340,18 @@ async def dispatch_kitchen_order(details: dict, order_slip: str, customer_name: 
     owner_phones_raw = os.getenv("OWNER_PHONE_NUMBER", "923160998053")
     owner_numbers = [p.strip() for p in re.split(r"[,;]+", owner_phones_raw) if p.strip()]
 
-    kitchen_alert = (
-        f"🚨 *NEW ORDER RECEIVED IN KITCHEN!* 🍕\n\n"
-        f"{order_slip}\n\n"
-        f"🛵 Khana foran ready karein taake rider rawana ho sake!"
-    )
+    if order_type == "takeaway":
+        kitchen_alert = (
+            f"🛍️ *NEW TAKEAWAY ORDER RECEIVED IN KITCHEN!* 🍕\n\n"
+            f"{order_slip}\n\n"
+            f"📦 Khana pack kar ke counter par ready rakhein (Customer khud pick karega)!"
+        )
+    else:
+        kitchen_alert = (
+            f"🚨 *NEW DELIVERY ORDER RECEIVED IN KITCHEN!* 🍕\n\n"
+            f"{order_slip}\n\n"
+            f"🛵 Khana foran ready karein taake rider rawana ho sake!"
+        )
 
     for raw_phone in owner_numbers:
         clean_target = raw_phone.replace("+", "").replace(" ", "").replace("-", "").strip()
