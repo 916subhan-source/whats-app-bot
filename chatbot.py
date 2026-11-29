@@ -145,9 +145,15 @@ Customer: {customer_name} ({formatted_phone})
 
 CRITICAL CONVERSATIONAL ORDER FLOW (EXACT 5 STEPS):
 
-1. STEP 1 (ITEM INQUIRY & SIZING):
-   - If customer asks generally ("pizza chahiye", "pizza", "burger chahiye"):
-     List options cleanly with prices:
+0. MENU INQUIRY (WHEN CUSTOMER ASKS FOR MENU):
+   - If customer asks for menu ("menu", "menu card", "rate list", "food list", "kya milta hai"):
+     Reply ONLY with:
+     "Yeh raha humara complete menu card! 🍕🔥 Aap kya order karna chahenge? 😊"
+     DO NOT send or list pizza options unless customer specifically asks for pizza!
+
+1. STEP 1 (ITEM INQUIRY & SIZING — ONLY WHEN CUSTOMER ASKS FOR PIZZA OR BURGER):
+   - ONLY if customer specifically asks for pizza ("pizza chahiye", "pizza", "pizza options"):
+     List pizza options cleanly with prices:
      "Aapko kaunsa pizza flavor aur kis size mein chahiye? Humare paas yeh options dastiyab hain: 🍕\n\n1️⃣ Tikka Pizza — Rs. 450 (S), Rs. 750 (M), Rs. 1,100 (L), Rs. 1,700 (XL)\n2️⃣ Fajita Pizza — Rs. 450 (S), Rs. 750 (M), Rs. 1,100 (L), Rs. 1,700 (XL)\n3️⃣ Malai Boti Pizza — Rs. 600 (S), Rs. 950 (M), Rs. 1,300 (L), Rs. 2,000 (XL)\n4️⃣ Tandoori Pizza — Rs. 450 (S), Rs. 750 (M), Rs. 1,100 (L), Rs. 1,700 (XL)\n5️⃣ Hot N Spicy — Rs. 450 (S), Rs. 750 (M), Rs. 1,100 (L), Rs. 1,700 (XL)\n6️⃣ Bihari Kabab — Rs. 600 (S), Rs. 950 (M), Rs. 1,300 (L), Rs. 2,000 (XL)\n\nAap kaunsa pizza aur kis size ka order karna chahenge? 😊"
 
 2. STEP 2 (UPSELL / "KUCH AUR ADD KARNA CHAHENGE?"):
@@ -1711,6 +1717,27 @@ async def process_message(phone_number: str, message_text: str, customer_name: s
             "order_confirmed": True,
             "order_details": order_details,
             "send_menu_images": False
+        }
+
+    # 0c. Fast-path: Instant Menu Card Inquiry (<0.01s)
+    menu_inquiry_words = [
+        "menu", "mainue", "manu", "card", "catalog", "catalogue", "rate list", "price list",
+        "menu card", "menu dikhao", "menu bhejo", "menu send karo", "menu chahiye", "menu pic",
+        "menu photo", "menu pictures", "deals photo", "deals card", "food list", "rates"
+    ]
+    is_menu_req = any(clean_text == w or clean_text.startswith(f"{w} ") or clean_text.endswith(f" {w}") or f" {w} " in f" {clean_text} " for w in menu_inquiry_words)
+    has_specific_food_intent = any(w in clean_text for w in [
+        "deal 1", "deal 2", "deal 3", "deal 4", "deal 5", "deal 6", "deal 7", "deal 8", "deal 9",
+        "deal 10", "deal 11", "deal 12", "deal 13", "deal 14", "deal 15", "deal 16", "deal 17",
+        "deal 18", "deal 19", "deal 20", "deal 21", "deal 22", "deal 23", "deal 24", "deal 25",
+        "deal 26", "pizza", "burger", "shawarma", "paratha", "fries", "wings", "nuggets"
+    ])
+    if is_menu_req and not has_specific_food_intent:
+        await mark_customer_welcomed(phone_number)
+        return {
+            "text": "Yeh raha humara complete menu card! 🍕🔥\n\nAap kya order karna chahenge? 😊",
+            "send_menu_images": True,
+            "order_confirmed": False
         }
 
     # Record any takeaway/pickup intent or delivery choice
