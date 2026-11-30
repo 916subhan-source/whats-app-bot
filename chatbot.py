@@ -257,10 +257,11 @@ Customer: {customer_name} ({formatted_phone})
 
 CRITICAL CONVERSATIONAL ORDER FLOW (EXACT 5 STEPS):
 
-0. MENU INQUIRY (WHEN CUSTOMER ASKS FOR MENU):
-   - If customer asks for menu ("menu", "menu card", "rate list", "food list", "kya milta hai"):
+0. MENU INQUIRY (WHEN CUSTOMER ASKS FOR MENU OR PICTURES):
+   - If customer asks for menu or pictures/photos ("menu", "menu card", "rate list", "food list", "picture", "photo", "pic", "tasveer", "images"):
      Reply ONLY with:
      "Yeh raha humara complete menu card! 🍕🔥 Aap kya order karna chahenge? 😊"
+     CRITICAL: NEVER say "Hum WhatsApp par direct picture nahi bhej sakte" or apologize for pictures! The system automatically sends the full official menu cards to the customer on WhatsApp!
      DO NOT send or list pizza options unless customer specifically asks for pizza!
 
 1. STEP 1 (ITEM INQUIRY & SIZING — ONLY WHEN CUSTOMER ASKS FOR PIZZA OR BURGER):
@@ -1937,20 +1938,25 @@ async def process_message(phone_number: str, message_text: str, customer_name: s
                 "order_confirmed": False
             }
 
-    # 0c. Fast-path: Instant Menu Card Inquiry (<0.01s)
+    # 0c. Fast-path: Instant Menu Card & Picture Inquiry (<0.01s)
     menu_inquiry_words = [
         "menu", "mainue", "manu", "card", "catalog", "catalogue", "rate list", "price list",
         "menu card", "menu dikhao", "menu bhejo", "menu send karo", "menu chahiye", "menu pic",
-        "menu photo", "menu pictures", "deals photo", "deals card", "food list", "rates"
+        "menu photo", "menu pictures", "deals photo", "deals card", "food list", "rates",
+        "photo", "photos", "pic", "pics", "picture", "pictures", "image", "images", "tasveer",
+        "tasweer", "photo bhejo", "photos bhejo", "pic bhejo", "pics bhejo", "picture bhejo",
+        "pictures bhejo", "image bhejo", "images bhejo", "tasveer bhejo", "tasweer bhejo",
+        "photo send karo", "pic send karo", "picture send karo", "image send karo"
     ]
     is_menu_req = any(clean_text == w or clean_text.startswith(f"{w} ") or clean_text.endswith(f" {w}") or f" {w} " in f" {clean_text} " for w in menu_inquiry_words)
+    is_pic_inq = any(p in clean_text for p in ["photo", "photos", "pic", "pics", "picture", "pictures", "image", "images", "tasveer", "tasweer"])
     has_specific_food_intent = any(w in clean_text for w in [
         "deal 1", "deal 2", "deal 3", "deal 4", "deal 5", "deal 6", "deal 7", "deal 8", "deal 9",
         "deal 10", "deal 11", "deal 12", "deal 13", "deal 14", "deal 15", "deal 16", "deal 17",
         "deal 18", "deal 19", "deal 20", "deal 21", "deal 22", "deal 23", "deal 24", "deal 25",
         "deal 26", "pizza", "burger", "shawarma", "paratha", "fries", "wings", "nuggets"
     ])
-    if is_menu_req and not has_specific_food_intent:
+    if (is_menu_req or is_pic_inq) and not has_specific_food_intent:
         await mark_customer_welcomed(phone_number)
         return {
             "text": "Yeh raha humara complete menu card! 🍕🔥\n\nAap kya order karna chahenge? 😊",
@@ -2274,6 +2280,13 @@ async def process_message(phone_number: str, message_text: str, customer_name: s
         ai_reply = re.sub(r"^(?:Character|Assistant|Bot|AI|Model)\s*:\s*", "", ai_reply, flags=re.IGNORECASE).strip()
         # Strip out any legacy payment lines to keep template 100% clean and elegant
         ai_reply = re.sub(r"^[ \t]*[^\w\n]*(?:\bpayment\b|\beasypaisa\b|\bcash on delivery\b)[^\n]*\n?", "", ai_reply, flags=re.IGNORECASE | re.MULTILINE).strip()
+
+        # Guard: Strip any AI hallucination claiming that pictures cannot be sent on WhatsApp
+        if any(h in ai_reply.lower() for h in [
+            "picture nahi bhej", "picture nahi bhejte", "direct picture", "photo nahi bhej",
+            "image nahi bhej", "tasveer nahi bhej", "tasweer nahi bhej"
+        ]):
+            ai_reply = "Yeh raha humara complete menu card! 🍕🔥\n\nAap kya order karna chahenge? 😊"
 
         try:
             # Check if order was confirmed with final receipt slip vs still asking for confirmation
