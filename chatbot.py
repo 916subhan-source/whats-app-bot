@@ -65,11 +65,20 @@ conversation_history = {}
 welcomed_users = set()
 
 async def get_history(phone_number: str) -> list:
-    return await get_kv(f"hist_{phone_number}", default=[])
+    import time
+    raw = await get_kv(f"hist_{phone_number}", default=[])
+    if isinstance(raw, dict):
+        updated_at = raw.get("updated_at", 0)
+        if updated_at and (time.time() - updated_at > 1800):
+            await set_kv(f"hist_{phone_number}", {"updated_at": time.time(), "messages": []})
+            return []
+        return list(raw.get("messages", []))
+    return list(raw) if isinstance(raw, list) else []
 
 async def save_history(phone_number: str, history: list):
-    trimmed = list(history[-10:])
-    await set_kv(f"hist_{phone_number}", trimmed)
+    import time
+    trimmed = list(history[-12:])
+    await set_kv(f"hist_{phone_number}", {"updated_at": time.time(), "messages": trimmed})
 
 async def get_cart(phone_number: str) -> dict:
     import time
@@ -248,12 +257,49 @@ def extract_choice_number(text: str) -> Optional[int]:
         return int(m.group(1))
     return None
 
-def build_system_instruction(customer_name: str, phone_number: str) -> str:
+def format_live_cart_for_prompt(cart: Optional[dict]) -> str:
+    if not cart or not isinstance(cart, dict):
+        return "Cart is currently EMPTY."
+    items = cart.get("items") or []
+    if not items:
+        items_desc = "EMPTY (no items added yet)"
+        total = 0
+    else:
+        lines = []
+        total = 0
+        for it in items:
+            qty = int(it.get("quantity", 1))
+            price = int(it.get("price", 0))
+            total += price * qty
+            lines.append(f"  - {qty}x {it.get('name')} (Rs. {price * qty})")
+        items_desc = "\n".join(lines)
+    return (
+        f"Items in Cart:\n{items_desc}\n"
+        f"Cart Total: Rs. {total}\n"
+        f"Order Type: {cart.get('order_type') or 'not set'}\n"
+        f"Customer Name in Cart: {cart.get('customer_name') or 'not set'}\n"
+        f"Address in Cart: {cart.get('address') or 'not set'}\n"
+        f"Special Notes: {cart.get('special_notes') or 'none'}\n"
+        f"Current Step: {cart.get('step') or 'idle'}"
+    )
+
+
+def build_system_instruction(customer_name: str, phone_number: str, cart: Optional[dict] = None) -> str:
     formatted_phone = format_phone_number(phone_number)
     clean_name = RESTAURANT_INFO["name"].replace("🍕", "").strip().title()
+    live_cart_block = format_live_cart_for_prompt(cart)
 
     return f"""You are the polite, concise WhatsApp ordering assistant for "{clean_name}" (Circular Road, Opp. Stylo Center, D.I. Khan).
 Customer: {customer_name} ({formatted_phone})
+
+CURRENT LIVE CART STATE (SOURCE OF TRUTH):
+{live_cart_block}
+
+STRICT ACCURACY & ACTION RULES:
+- ALWAYS use the CURRENT LIVE CART STATE above and the conversation history. NEVER invent or copy example items (such as Single Kabab Shawarma) unless the customer actually ordered them or they are in the cart above!
+- Whenever you add/modify items, set order_type ("delivery" or "takeaway"), record customer_name/address, or move to confirmation, append a hidden JSON tag at the very end of your reply (the customer will NOT see this tag):
+  <ACTION>{{"add":[{{"name":"Deal 4 (2 Zinger Burger + 1 Chicken Omelette Burger + 1 Chicken Shawarma + 1L Drink)","price":1000,"qty":1}}],"order_type":"delivery","customer_name":"Subhan","address":"...","step":"ask_confirm"}}</ACTION>
+  Only include keys that changed in this turn (`add`, `clear_cart`, `order_type`, `customer_name`, `address`, `special_notes`, `step`).
 
 CRITICAL CONVERSATIONAL ORDER FLOW (EXACT 5 STEPS):
 
@@ -350,8 +396,8 @@ Shukriya {clean_name} choose karne ka! ❤️
 MENU:
 {menu_knowledge_base}"""
 
-async def call_gemini_ai(user_history, api_key: str, customer_name: str, phone_number: str) -> str:
-    sys_instruction = build_system_instruction(customer_name, phone_number)
+async def call_gemini_ai(user_history, api_key: str, customer_name: str, phone_number: str, cart: Optional[dict] = None) -> str:
+    sys_instruction = build_system_instruction(customer_name, phone_number, cart=cart)
     contents = [
         {
             "role": "user",
@@ -405,8 +451,8 @@ async def call_gemini_ai(user_history, api_key: str, customer_name: str, phone_n
 
     raise ValueError(f"Gemini API generation failed: {last_err}")
 
-async def call_freellm_ai(user_history, base_url: str, api_key: str, customer_name: str, phone_number: str) -> str:
-    sys_instruction = build_system_instruction(customer_name, phone_number)
+async def call_freellm_ai(user_history, base_url: str, api_key: str, customer_name: str, phone_number: str, cart: Optional[dict] = None) -> str:
+    sys_instruction = build_system_instruction(customer_name, phone_number, cart=cart)
     messages = [
         {"role": "system", "content": sys_instruction}
     ]
@@ -420,9 +466,9 @@ async def call_freellm_ai(user_history, base_url: str, api_key: str, customer_na
         if text:
             messages.append({"role": role, "content": text})
 
-    # Only keep last 6 messages to reduce payload size for fast VPS routing
-    if len(messages) > 7:
-        messages = [messages[0]] + messages[-6:]
+    # Keep up to last 12 messages so full multi-step orders stay in context
+    if len(messages) > 13:
+        messages = [messages[0]] + messages[-12:]
 
     endpoint = base_url.rstrip("/")
     if not endpoint.endswith("/v1"):
@@ -1837,6 +1883,84 @@ async def should_send_menu_pictures(phone_number: str, message_text: str) -> boo
         return not (await is_customer_welcomed(phone_number))
     return False
 
+async def apply_ai_action_and_strip(ai_reply: str, phone_number: str, user_text: str = "") -> str:
+    """Parse optional <ACTION>{...}</ACTION> from AI reply, update cart in DB, and strip tag."""
+    action_match = re.search(r"<ACTION>\s*(\{.*?\})\s*</ACTION>", ai_reply, re.DOTALL | re.IGNORECASE)
+    clean_reply = re.sub(r"<ACTION>.*?(?:</ACTION>|$)", "", ai_reply, flags=re.DOTALL | re.IGNORECASE).strip()
+
+    cart = await get_cart(phone_number)
+    cart_changed = False
+
+    if action_match:
+        try:
+            act = json.loads(action_match.group(1))
+            if isinstance(act, dict):
+                if act.get("clear_cart"):
+                    cart["items"] = []
+                    cart["address"] = None
+                    cart["customer_name"] = None
+                    cart["special_notes"] = ""
+                    cart["step"] = "idle"
+                    cart_changed = True
+
+                for item in (act.get("add") or []):
+                    if not isinstance(item, dict) or not item.get("name"):
+                        continue
+                    name = str(item["name"]).strip()
+                    price = int(item.get("price") or 0)
+                    qty = max(1, int(item.get("qty") or item.get("quantity") or 1))
+                    item_id = str(item.get("id") or re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_"))
+                    existing = next((i for i in cart["items"] if i["name"].lower() == name.lower() or i["id"] == item_id), None)
+                    if existing:
+                        existing["quantity"] += qty
+                        if price > 0:
+                            existing["price"] = price
+                    else:
+                        cart["items"].append({"id": item_id, "name": name, "price": price, "quantity": qty})
+                    cart_changed = True
+
+                if act.get("order_type") in ("delivery", "takeaway"):
+                    cart["order_type"] = act["order_type"]
+                    cart_changed = True
+                if act.get("customer_name"):
+                    cart["customer_name"] = str(act["customer_name"]).strip()
+                    cart_changed = True
+                if act.get("address"):
+                    cart["address"] = str(act["address"]).strip()
+                    cart["awaiting_address"] = False
+                    cart_changed = True
+                if act.get("special_notes"):
+                    cart["special_notes"] = str(act["special_notes"]).strip()
+                    cart_changed = True
+                if act.get("step"):
+                    cart["step"] = str(act["step"]).strip()
+                    if cart["step"] == "ask_confirm":
+                        cart["awaiting_confirmation"] = True
+                    cart_changed = True
+        except Exception as e:
+            print(f"[AI ACTION PARSE WARN] {e}")
+
+    # Safety net: if customer explicitly ordered "Deal X" and AI didn't emit <ACTION> to add it
+    deal_m = re.search(r"\bdeal\s*(?:no\.?|number|#)?\s*(\d{1,2})\b", user_text.lower())
+    if deal_m:
+        deal_num = int(deal_m.group(1))
+        deal_id = f"deal_{deal_num}"
+        deal_obj = next((d for d in MENU.get("deals", {}).get("items", []) if d["id"] == deal_id), None)
+        if deal_obj and not any(i.get("id") == deal_id for i in cart.get("items", [])):
+            cart["items"].append({
+                "id": deal_obj["id"],
+                "name": deal_obj["name"],
+                "price": deal_obj["price"],
+                "quantity": 1
+            })
+            cart_changed = True
+
+    if cart_changed:
+        await save_cart(phone_number, cart)
+
+    return clean_reply
+
+
 async def process_message(phone_number: str, message_text: str, customer_name: str = "Customer"):
     clean_text = message_text.lower().strip()
 
@@ -2232,24 +2356,20 @@ async def process_message(phone_number: str, message_text: str, customer_name: s
     gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
 
     ai_reply = None
+    cart = await get_cart(phone_number)
+    history = await get_history(phone_number)
+    history.append({
+        "role": "user",
+        "parts": [{"text": message_text}]
+    })
+    recent_history = history[-12:]
 
     # Priority 1: FreeLLMAPI on your VPS
     if freellm_key and freellm_key.startswith("freellmapi-"):
         try:
             print(f"[FREELLM VPS] Calling FreeLLMAPI at {freellm_base} for {customer_name} (+{phone_number})...")
-            history = await get_history(phone_number)
-            history.append({
-                "role": "user",
-                "parts": [{"text": message_text}]
-            })
-            recent_history = history[-4:]
-            ai_reply = await call_freellm_ai(recent_history, freellm_base, freellm_key, customer_name, phone_number)
+            ai_reply = await call_freellm_ai(recent_history, freellm_base, freellm_key, customer_name, phone_number, cart=cart)
             if ai_reply:
-                history.append({
-                    "role": "model",
-                    "parts": [{"text": ai_reply}]
-                })
-                await save_history(phone_number, history)
                 print(f"[FREELLM OK] Reply generated: \"{ai_reply[:60]}...\"")
         except Exception as e:
             print(f"[FREELLM VPS ERROR] {e} -> Falling back to Gemini AI...")
@@ -2258,24 +2378,19 @@ async def process_message(phone_number: str, message_text: str, customer_name: s
     if not ai_reply and gemini_key:
         try:
             print(f"[GEMINI] Calling Gemini AI for {customer_name} (+{phone_number})...")
-            history = await get_history(phone_number)
-            history.append({
-                "role": "user",
-                "parts": [{"text": message_text}]
-            })
-            recent_history = history[-4:]
-            ai_reply = await call_gemini_ai(recent_history, gemini_key, customer_name, phone_number)
+            ai_reply = await call_gemini_ai(recent_history, gemini_key, customer_name, phone_number, cart=cart)
             if ai_reply:
-                history.append({
-                    "role": "model",
-                    "parts": [{"text": ai_reply}]
-                })
-                await save_history(phone_number, history)
                 print(f"[GEMINI OK] Reply generated: \"{ai_reply[:60]}...\"")
         except Exception as e:
             print(f"[GEMINI ERROR] {e}")
 
     if ai_reply:
+        ai_reply = await apply_ai_action_and_strip(ai_reply, phone_number, user_text=message_text)
+        history.append({
+            "role": "model",
+            "parts": [{"text": ai_reply}]
+        })
+        await save_history(phone_number, history)
         # Strip out any model prefixes like "Character:", "Assistant:", "AI:", etc.
         ai_reply = re.sub(r"^(?:Character|Assistant|Bot|AI|Model)\s*:\s*", "", ai_reply, flags=re.IGNORECASE).strip()
         # Strip out any legacy payment lines to keep template 100% clean and elegant
