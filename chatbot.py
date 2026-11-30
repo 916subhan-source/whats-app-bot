@@ -136,6 +136,87 @@ for cat in MENU.values():
             menu_lines.append(f"• {item['name']} — Rs.{item.get('price', 0)}")
 menu_knowledge_base = "\n".join(menu_lines)
 
+# ─────────────────────────────────────────────
+# 🍔 Numbered Burgers Catalog (1 to 12)
+# ─────────────────────────────────────────────
+NUMBERED_BURGERS = {
+    1: {"id": "b_anda_shami", "name": "Anda Shami Burger", "price": 200, "special_price": 150, "desc": "Rs. 200 (Regular), Rs. 150 (Special)"},
+    2: {"id": "b_double_anda", "name": "Double Anda Burger", "price": 270, "special_price": 220, "desc": "Rs. 270 (Regular), Rs. 220 (Special)"},
+    3: {"id": "b_chicken", "name": "Chicken Burger", "price": 270, "special_price": 220, "desc": "Rs. 270 (Regular), Rs. 220 (Special)"},
+    4: {"id": "b_chicken_anda", "name": "Chicken Anda Burger", "price": 320, "special_price": 260, "desc": "Rs. 320 (Regular), Rs. 260 (Special)"},
+    5: {"id": "b_chicken_omelette", "name": "Chicken Omelette Burger", "price": 260, "special_price": 260, "desc": "Rs. 260"},
+    6: {"id": "b_zinger", "name": "Zinger Burger", "price": 350, "special_price": 270, "desc": "Rs. 350 (Regular), Rs. 270 (Special)"},
+    7: {"id": "b_double_decker", "name": "Double Decker Zinger Burger", "price": 500, "special_price": 450, "desc": "Rs. 500 (Regular), Rs. 450 (Special)"},
+    8: {"id": "b_jaddah_special", "name": "Jaddah Special Zinger Burger", "price": 500, "special_price": 500, "desc": "Rs. 500"},
+    9: {"id": "b_sadah_band", "name": "Sadah Band Zinger Burger", "price": 350, "special_price": 300, "desc": "Rs. 350 (Regular), Rs. 300 (Special)"},
+    10: {"id": "b_pizza_burger", "name": "Pizza Burger", "price": 400, "special_price": 350, "desc": "Rs. 400 (Regular), Rs. 350 (Special)"},
+    11: {"id": "b_patty", "name": "Patty Burger", "price": 250, "special_price": 200, "desc": "Rs. 250 (Regular), Rs. 200 (Special)"},
+    12: {"id": "b_chapli", "name": "Chapli Burger", "price": 250, "special_price": 200, "desc": "Rs. 250 (Regular), Rs. 200 (Special)"},
+}
+
+BURGER_MENU_TEXT = (
+    "Aapko kaunsa burger chahiye? Humare paas yeh options dastiyab hain: 🍔\n\n"
+    "1️⃣ Anda Shami Burger — Rs. 200 (Regular), Rs. 150 (Special)\n"
+    "2️⃣ Double Anda Burger — Rs. 270 (Regular), Rs. 220 (Special)\n"
+    "3️⃣ Chicken Burger — Rs. 270 (Regular), Rs. 220 (Special)\n"
+    "4️⃣ Chicken Anda Burger — Rs. 320 (Regular), Rs. 260 (Special)\n"
+    "5️⃣ Chicken Omelette Burger — Rs. 260\n"
+    "6️⃣ Zinger Burger — Rs. 350 (Regular), Rs. 270 (Special)\n"
+    "7️⃣ Double Decker Zinger Burger — Rs. 500 (Regular), Rs. 450 (Special)\n"
+    "8️⃣ Jaddah Special Zinger Burger — Rs. 500\n"
+    "9️⃣ Sadah Band Zinger Burger — Rs. 350 (Regular), Rs. 300 (Special)\n"
+    "🔟 Pizza Burger — Rs. 400 (Regular), Rs. 350 (Special)\n"
+    "1️⃣1️⃣ Patty Burger — Rs. 250 (Regular), Rs. 200 (Special)\n"
+    "1️⃣2️⃣ Chapli Burger — Rs. 250 (Regular), Rs. 200 (Special)\n\n"
+    "Aap kaunsa burger aur kis type ka order karna chahenge? 😊"
+)
+
+# ─────────────────────────────────────────────
+# 🍕 Numbered Pizzas Catalog (1 to 6)
+# ─────────────────────────────────────────────
+NUMBERED_PIZZAS = {
+    1: {"id": "p_tikka", "name": "Chicken Tikka Pizza (Medium)", "price": 750, "desc": "Rs. 450 (S), Rs. 750 (M), Rs. 1,100 (L), Rs. 1,700 (XL)"},
+    2: {"id": "p_fajita", "name": "Chicken Fajita Pizza (Medium)", "price": 750, "desc": "Rs. 450 (S), Rs. 750 (M), Rs. 1,100 (L), Rs. 1,700 (XL)"},
+    3: {"id": "sp_malaiboti", "name": "Malai Boti Special Pizza (Medium)", "price": 950, "desc": "Rs. 600 (S), Rs. 950 (M), Rs. 1,300 (L), Rs. 2,000 (XL)"},
+    4: {"id": "p_tandoori", "name": "Tandoori Pizza (Medium)", "price": 750, "desc": "Rs. 450 (S), Rs. 750 (M), Rs. 1,100 (L), Rs. 1,700 (XL)"},
+    5: {"id": "p_hotnspicy", "name": "Hot N Spicy Pizza (Medium)", "price": 750, "desc": "Rs. 450 (S), Rs. 750 (M), Rs. 1,100 (L), Rs. 1,700 (XL)"},
+    6: {"id": "sp_bihari", "name": "Bihari Kabab Special Pizza (Medium)", "price": 950, "desc": "Rs. 600 (S), Rs. 950 (M), Rs. 1,300 (L), Rs. 2,000 (XL)"},
+}
+
+PIZZA_MENU_TEXT = (
+    "Aapko kaunsa pizza flavor aur kis size mein chahiye? Humare paas yeh options dastiyab hain: 🍕\n\n"
+    "1️⃣ Tikka Pizza — Rs. 450 (S), Rs. 750 (M), Rs. 1,100 (L), Rs. 1,700 (XL)\n"
+    "2️⃣ Fajita Pizza — Rs. 450 (S), Rs. 750 (M), Rs. 1,100 (L), Rs. 1,700 (XL)\n"
+    "3️⃣ Malai Boti Pizza — Rs. 600 (S), Rs. 950 (M), Rs. 1,300 (L), Rs. 2,000 (XL)\n"
+    "4️⃣ Tandoori Pizza — Rs. 450 (S), Rs. 750 (M), Rs. 1,100 (L), Rs. 1,700 (XL)\n"
+    "5️⃣ Hot N Spicy — Rs. 450 (S), Rs. 750 (M), Rs. 1,100 (L), Rs. 1,700 (XL)\n"
+    "6️⃣ Bihari Kabab — Rs. 600 (S), Rs. 950 (M), Rs. 1,300 (L), Rs. 2,000 (XL)\n\n"
+    "Aap kaunsa pizza aur kis size ka order karna chahenge? 😊"
+)
+
+def extract_choice_number(text: str) -> Optional[int]:
+    t = text.lower().strip()
+    # Explicit deal commands are NOT simple item choice numbers
+    if re.search(r"\b(?:deal|del|dele)\b", t):
+        return None
+    # "line no 3", "line 3", "no. 3", "no 3", "number 3", "num 3", "#3"
+    m = re.search(r"(?:line\s*(?:no\.?)?|no\.?|num\.?|number|item\s*(?:no\.?)?|#)\s*(\d{1,2})\b", t)
+    if m:
+        return int(m.group(1))
+    # "3 no", "3 number", "3rd", "3 item", "3 wala"
+    m = re.search(r"\b(\d{1,2})\s*(?:no\.?|num\.?|number|rd|th|st|nd|wala)\b", t)
+    if m:
+        return int(m.group(1))
+    # "burger 3", "burger no 3", "3 burger", "pizza 2", "2 pizza"
+    m = re.search(r"(?:burger|pizza)\s*(?:no\.?|number)?\s*(\d{1,2})\b", t) or re.search(r"\b(\d{1,2})\s*(?:wala|number)?\s*(?:burger|pizza)\b", t)
+    if m:
+        return int(m.group(1))
+    # Standalone single or double digit like "3", " 3 "
+    m = re.fullmatch(r"(\d{1,2})", t)
+    if m:
+        return int(m.group(1))
+    return None
+
 def build_system_instruction(customer_name: str, phone_number: str) -> str:
     formatted_phone = format_phone_number(phone_number)
     clean_name = RESTAURANT_INFO["name"].replace("🍕", "").strip().title()
@@ -152,9 +233,19 @@ CRITICAL CONVERSATIONAL ORDER FLOW (EXACT 5 STEPS):
      DO NOT send or list pizza options unless customer specifically asks for pizza!
 
 1. STEP 1 (ITEM INQUIRY & SIZING — ONLY WHEN CUSTOMER ASKS FOR PIZZA OR BURGER):
-   - ONLY if customer specifically asks for pizza ("pizza chahiye", "pizza", "pizza options"):
+   - ONLY if customer specifically asks for pizza ("pizza chahiye", "pizza", "pizza options", "pizzas"):
      List pizza options cleanly with prices:
      "Aapko kaunsa pizza flavor aur kis size mein chahiye? Humare paas yeh options dastiyab hain: 🍕\n\n1️⃣ Tikka Pizza — Rs. 450 (S), Rs. 750 (M), Rs. 1,100 (L), Rs. 1,700 (XL)\n2️⃣ Fajita Pizza — Rs. 450 (S), Rs. 750 (M), Rs. 1,100 (L), Rs. 1,700 (XL)\n3️⃣ Malai Boti Pizza — Rs. 600 (S), Rs. 950 (M), Rs. 1,300 (L), Rs. 2,000 (XL)\n4️⃣ Tandoori Pizza — Rs. 450 (S), Rs. 750 (M), Rs. 1,100 (L), Rs. 1,700 (XL)\n5️⃣ Hot N Spicy — Rs. 450 (S), Rs. 750 (M), Rs. 1,100 (L), Rs. 1,700 (XL)\n6️⃣ Bihari Kabab — Rs. 600 (S), Rs. 950 (M), Rs. 1,300 (L), Rs. 2,000 (XL)\n\nAap kaunsa pizza aur kis size ka order karna chahenge? 😊"
+
+   - ONLY if customer specifically asks for burger ("burger chahiye", "burger", "burgers", "burger options", "nahi burger chahiye", etc.):
+     List burger options cleanly WITH NUMBERS:
+     "Aapko kaunsa burger chahiye? Humare paas yeh options dastiyab hain: 🍔\n\n1️⃣ Anda Shami Burger — Rs. 200 (Regular), Rs. 150 (Special)\n2️⃣ Double Anda Burger — Rs. 270 (Regular), Rs. 220 (Special)\n3️⃣ Chicken Burger — Rs. 270 (Regular), Rs. 220 (Special)\n4️⃣ Chicken Anda Burger — Rs. 320 (Regular), Rs. 260 (Special)\n5️⃣ Chicken Omelette Burger — Rs. 260\n6️⃣ Zinger Burger — Rs. 350 (Regular), Rs. 270 (Special)\n7️⃣ Double Decker Zinger Burger — Rs. 500 (Regular), Rs. 450 (Special)\n8️⃣ Jaddah Special Zinger Burger — Rs. 500\n9️⃣ Sadah Band Zinger Burger — Rs. 350 (Regular), Rs. 300 (Special)\n🔟 Pizza Burger — Rs. 400 (Regular), Rs. 350 (Special)\n1️⃣1️⃣ Patty Burger — Rs. 250 (Regular), Rs. 200 (Special)\n1️⃣2️⃣ Chapli Burger — Rs. 250 (Regular), Rs. 200 (Special)\n\nAap kaunsa burger aur kis type ka order karna chahenge? 😊"
+
+   CRITICAL SELECTION BY NUMBER RULE:
+   - When customer is selecting from the burger menu or replies with "3", "NO. 3", "no 3", "3 number", "line 3", "line no 3", "3rd", this refers to BURGER #3: *Chicken Burger* (Rs. 270)!
+   - NEVER select Deal 3 unless the customer explicitly wrote "Deal 3" or "deal no 3"!
+   - Reply with: "Aapne *Chicken Burger* order kiya hai. Kya aap kuch aur add karna chahenge? 😊"
+   - Same for any numbered burger 1 to 12 or pizza 1 to 6!
 
 2. STEP 2 (UPSELL / "KUCH AUR ADD KARNA CHAHENGE?"):
    - When customer selects an item (e.g. "Fajita Pizza — Rs. 650 (S)" or "1 Deal 1"):
@@ -1242,7 +1333,37 @@ async def generate_human_fallback(phone_number: str, message_text: str, customer
         26: {"name": "Deal 26 (5 Zinger Shawarma + 1.5L Drink)", "price": 1180},
     }
 
-    deal_match = re.search(r"\b(?:deal|del|dele|d)\s*(?:no\.?|number|num)?\s*(\d{1,2})\b", text) or re.search(r"\b(\d{1,2})\s*(?:number|no\.?)?\s*deal\b", text)
+    # ─────────────────────────────────────────────
+    # A0. Numbered Choice Selection (Burger or Pizza from previous menu prompt)
+    # ─────────────────────────────────────────────
+    choice_num = extract_choice_number(text)
+    browsing_cat = cart.get("browsing_category")
+    if choice_num is not None:
+        if (browsing_cat == "burger" or "burger" in text) and choice_num in NUMBERED_BURGERS:
+            b_info = NUMBERED_BURGERS[choice_num]
+            is_sp = "special" in text
+            b_price = b_info["special_price"] if is_sp else b_info["price"]
+            b_name = f"{b_info['name']} (Special)" if is_sp else b_info["name"]
+            found_items.append({
+                "id": b_info["id"],
+                "name": b_name,
+                "price": b_price,
+                "quantity": 1
+            })
+            cart.pop("browsing_category", None)
+        elif (browsing_cat == "pizza" or "pizza" in text) and choice_num in NUMBERED_PIZZAS:
+            p_info = NUMBERED_PIZZAS[choice_num]
+            found_items.append({
+                "id": p_info["id"],
+                "name": p_info["name"],
+                "price": p_info["price"],
+                "quantity": 1
+            })
+            cart.pop("browsing_category", None)
+
+    deal_match = None
+    if not found_items:
+        deal_match = re.search(r"\b(?:deal|del|dele)\s*(?:no\.?|number|num)?\s*(\d{1,2})\b", text) or re.search(r"\b(\d{1,2})\s*(?:number|no\.?)?\s*deal\b", text) or (choice_num is None and re.search(r"\bd\s*(\d{1,2})\b", text))
     if deal_match:
         d_num = int(deal_match.group(1))
         if d_num in DEALS_DATA:
@@ -1587,13 +1708,14 @@ async def generate_human_fallback(phone_number: str, message_text: str, customer
         }
 
     # E. Helpful Clarifications for Vague Requests
-    if "pizza" in text:
-        await save_cart(phone_number, cart)
-        if cart.get("pending_pizza_size_label"):
-            return f"Jee {customer_name}, {cart['pending_pizza_size_label']} pizza mein kaunsa flavor (Malai Boti, Fajita, Tikka, Tandoori) chahiye?"
-        return f"Jee {customer_name}, pizza mein kaunsa flavor (Malai Boti, Fajita, Tikka, Tandoori) aur size (Personal 6\", Medium 9\", Large 13\", XL 17\") chahiye?"
     if "burger" in text:
-        return f"Jee {customer_name}, burger mein kaunsa chahiye? Classic Zinger (Rs. 450), Cheese Zinger (Rs. 500), Mighty Zinger (Rs. 600) ya Chicken Grill (Rs. 550)?"
+        cart["browsing_category"] = "burger"
+        await save_cart(phone_number, cart)
+        return BURGER_MENU_TEXT
+    if "pizza" in text:
+        cart["browsing_category"] = "pizza"
+        await save_cart(phone_number, cart)
+        return PIZZA_MENU_TEXT
 
     # 8. Friendly Natural Fallback (5 to 10 words)
     return f"Jee {customer_name}, batayein aapke liye kya bhejwain?"
@@ -1737,6 +1859,129 @@ async def process_message(phone_number: str, message_text: str, customer_name: s
         return {
             "text": "Yeh raha humara complete menu card! 🍕🔥\n\nAap kya order karna chahenge? 😊",
             "send_menu_images": True,
+            "order_confirmed": False
+        }
+
+    # 0d. Fast-path: Contextual Choice Selection by Number (<0.01s)
+    # E.g. "NO. 3", "3", "line no 3 in burger list", "3rd", "number 3"
+    choice_num = extract_choice_number(clean_text)
+    cart = await get_cart(phone_number)
+    browsing_cat = cart.get("browsing_category")
+
+    if not browsing_cat:
+        if "burger" in clean_text:
+            browsing_cat = "burger"
+        elif "pizza" in clean_text:
+            browsing_cat = "pizza"
+        else:
+            history = await get_history(phone_number)
+            if history:
+                last_bot_msg = next((h["parts"][0]["text"].lower() for h in reversed(history) if h.get("role") == "model" and h.get("parts")), "")
+                if "kaunsa burger" in last_bot_msg or "burger list" in last_bot_msg:
+                    browsing_cat = "burger"
+                elif "kaunsa pizza" in last_bot_msg or "pizza flavor" in last_bot_msg:
+                    browsing_cat = "pizza"
+
+    if choice_num is not None and browsing_cat:
+        if browsing_cat == "burger" and choice_num in NUMBERED_BURGERS:
+            b_info = NUMBERED_BURGERS[choice_num]
+            is_special = "special" in clean_text
+            b_price = b_info["special_price"] if is_special else b_info["price"]
+            b_name = f"{b_info['name']} (Special)" if is_special else b_info["name"]
+            existing = next((i for i in cart["items"] if i["id"] == b_info["id"]), None)
+            if existing:
+                existing["quantity"] += 1
+            else:
+                cart["items"].append({
+                    "id": b_info["id"],
+                    "name": b_name,
+                    "price": b_price,
+                    "quantity": 1
+                })
+            cart["step"] = "ask_upsell"
+            cart.pop("browsing_category", None)
+            await save_cart(phone_number, cart)
+            history = await get_history(phone_number)
+            history.append({"role": "user", "parts": [{"text": message_text}]})
+            reply_txt = f"Aapne *{b_name}* order kiya hai. Kya aap kuch aur add karna chahenge? 😊"
+            history.append({"role": "model", "parts": [{"text": reply_txt}]})
+            await save_history(phone_number, history)
+            return {
+                "text": reply_txt,
+                "send_menu_images": False,
+                "order_confirmed": False
+            }
+
+        if browsing_cat == "pizza" and choice_num in NUMBERED_PIZZAS:
+            p_info = NUMBERED_PIZZAS[choice_num]
+            existing = next((i for i in cart["items"] if i["id"] == p_info["id"]), None)
+            if existing:
+                existing["quantity"] += 1
+            else:
+                cart["items"].append({
+                    "id": p_info["id"],
+                    "name": p_info["name"],
+                    "price": p_info["price"],
+                    "quantity": 1
+                })
+            cart["step"] = "ask_upsell"
+            cart.pop("browsing_category", None)
+            await save_cart(phone_number, cart)
+            history = await get_history(phone_number)
+            history.append({"role": "user", "parts": [{"text": message_text}]})
+            reply_txt = f"Aapne *{p_info['name']}* order kiya hai. Kya aap kuch aur add karna chahenge? 😊"
+            history.append({"role": "model", "parts": [{"text": reply_txt}]})
+            await save_history(phone_number, history)
+            return {
+                "text": reply_txt,
+                "send_menu_images": False,
+                "order_confirmed": False
+            }
+
+    # 0e. Fast-path: Burger Menu Inquiry (<0.01s)
+    burger_req_words = [
+        "burger", "burgers", "burger chahiye", "burger chiye", "burgers chahiye",
+        "nahi burger", "nahi burger chahiye", "nahi burger chiye", "burger menu",
+        "burger list", "burger options", "kaunse burger", "kaunsa burger", "burger dikhao"
+    ]
+    is_burger_req = any(clean_text == w or clean_text.startswith(f"{w} ") or clean_text.endswith(f" {w}") or f" {w} " in f" {clean_text} " for w in burger_req_words)
+    has_specific_burger = any(b in clean_text for b in [
+        "zinger", "double decker", "jaddah", "anda shami", "double anda", "chicken burger",
+        "chicken anda", "omelette", "pizza burger", "patty", "chapli", "sadah band"
+    ])
+    if is_burger_req and not has_specific_burger:
+        cart["browsing_category"] = "burger"
+        await save_cart(phone_number, cart)
+        history = await get_history(phone_number)
+        history.append({"role": "user", "parts": [{"text": message_text}]})
+        history.append({"role": "model", "parts": [{"text": BURGER_MENU_TEXT}]})
+        await save_history(phone_number, history)
+        return {
+            "text": BURGER_MENU_TEXT,
+            "send_menu_images": False,
+            "order_confirmed": False
+        }
+
+    # 0f. Fast-path: Pizza Menu Inquiry (<0.01s)
+    pizza_req_words = [
+        "pizza", "pizzas", "pizza chahiye", "pizza chiye", "pizzas chahiye",
+        "nahi pizza", "nahi pizza chahiye", "pizza menu", "pizza list", "pizza options",
+        "kaunse pizza", "kaunsa pizza", "pizza dikhao"
+    ]
+    is_pizza_req = any(clean_text == w or clean_text.startswith(f"{w} ") or clean_text.endswith(f" {w}") or f" {w} " in f" {clean_text} " for w in pizza_req_words)
+    has_specific_pizza = any(p in clean_text for p in [
+        "tikka", "fajita", "malai boti", "tandoori", "hot n spicy", "bihari", "bbq", "cheese lover", "square"
+    ])
+    if is_pizza_req and not has_specific_pizza:
+        cart["browsing_category"] = "pizza"
+        await save_cart(phone_number, cart)
+        history = await get_history(phone_number)
+        history.append({"role": "user", "parts": [{"text": message_text}]})
+        history.append({"role": "model", "parts": [{"text": PIZZA_MENU_TEXT}]})
+        await save_history(phone_number, history)
+        return {
+            "text": PIZZA_MENU_TEXT,
+            "send_menu_images": False,
             "order_confirmed": False
         }
 
