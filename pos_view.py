@@ -192,7 +192,19 @@ def render_pos_html() -> str:
             </nav>
 
             <!-- Quick Actions & Theme Switcher -->
-            <div class="flex items-center space-x-2.5">
+            <div class="flex items-center space-x-2">
+                <!-- Audio Alert Toggle Button -->
+                <button id="btn-audio-alert" onclick="toggleAudioAlert()" class="bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 px-3 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition shadow-sm active:scale-95" title="Order Alert Sound (Click to Mute/Unmute)">
+                    <span id="audio-alert-icon">🔔</span>
+                    <span id="audio-alert-text" class="hidden md:inline">Alerts ON</span>
+                </button>
+
+                <!-- Keyboard Shortcuts Guide Button -->
+                <button onclick="toggleShortcutsGuide()" class="bg-slate-100 hover:bg-slate-200 dark:bg-darkslate-850 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700/80 px-2.5 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 flex items-center space-x-1 transition shadow-sm" title="POS Hotkeys: Alt+1 POS, Alt+2 Kitchen, Alt+P Print, Alt+C Clear">
+                    <span>⌨️</span>
+                    <span class="hidden xl:inline text-[11px] font-mono">Alt+1-3</span>
+                </button>
+
                 <!-- Theme Toggle Button -->
                 <button onclick="toggleTheme()" class="bg-slate-100 hover:bg-slate-200 dark:bg-darkslate-850 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700/80 px-3 py-2 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center space-x-1.5 transition shadow-sm active:scale-95" title="Toggle Light / Dark Mode">
                     <span id="theme-toggle-icon" class="text-base">☀️</span>
@@ -394,7 +406,7 @@ def render_pos_html() -> str:
 
                 <!-- Right Column: Current POS Order Cart (4 cols) -->
                 <div class="lg:col-span-5 xl:col-span-4 space-y-4">
-                    <div class="bg-white dark:bg-darkslate-850 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-lg sticky top-20 flex flex-col h-[760px] transition-colors">
+                    <div class="bg-white dark:bg-darkslate-850 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-lg sticky top-20 flex flex-col min-h-[760px] max-h-[88vh] transition-colors">
                         <!-- Cart Header -->
                         <div class="flex items-center justify-between pb-3.5 border-b border-slate-200/80 dark:border-slate-800">
                             <div class="flex items-center space-x-2.5">
@@ -467,7 +479,7 @@ def render_pos_html() -> str:
                             </div>
                         </div>
 
-                        <!-- Cart Totals & Place Order -->
+                        <!-- Cart Totals & Cash Tender -->
                         <div class="pt-3 border-t border-slate-200/80 dark:border-slate-800 space-y-2">
                             <div class="flex justify-between text-xs text-slate-600 dark:text-slate-400 font-medium">
                                 <span>Food Subtotal</span>
@@ -478,23 +490,51 @@ def render_pos_html() -> str:
                                 <input type="number" id="cart-delivery-fee" value="0" min="0" oninput="calculateCartTotal()"
                                        class="w-20 bg-slate-50 dark:bg-darkslate-950 border border-slate-300 dark:border-slate-700 text-right px-2 py-0.5 rounded-lg text-xs text-slate-900 dark:text-slate-200 font-mono-num font-bold">
                             </div>
-                            <div class="flex justify-between text-xs text-slate-600 dark:text-slate-400 items-center font-medium">
-                                <span>Discount (Rs.)</span>
-                                <input type="number" id="cart-discount" value="0" min="0" oninput="calculateCartTotal()"
-                                       class="w-20 bg-slate-50 dark:bg-darkslate-950 border border-slate-300 dark:border-slate-700 text-right px-2 py-0.5 rounded-lg text-xs text-slate-900 dark:text-slate-200 font-mono-num font-bold">
+                            <div class="space-y-1">
+                                <div class="flex justify-between text-xs text-slate-600 dark:text-slate-400 items-center font-medium">
+                                    <span>Discount (Rs.)</span>
+                                    <input type="number" id="cart-discount" value="0" min="0" oninput="calculateCartTotal()"
+                                           class="w-20 bg-slate-50 dark:bg-darkslate-950 border border-slate-300 dark:border-slate-700 text-right px-2 py-0.5 rounded-lg text-xs text-slate-900 dark:text-slate-200 font-mono-num font-bold">
+                                </div>
+                                <div class="flex items-center justify-end gap-1">
+                                    <button type="button" onclick="applyQuickDiscount('fixed', 50)" class="px-1.5 py-0.5 text-[10px] font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 rounded">Rs.50</button>
+                                    <button type="button" onclick="applyQuickDiscount('fixed', 100)" class="px-1.5 py-0.5 text-[10px] font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 rounded">Rs.100</button>
+                                    <button type="button" onclick="applyQuickDiscount('pct', 10)" class="px-1.5 py-0.5 text-[10px] font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 rounded">10%</button>
+                                    <button type="button" onclick="applyQuickDiscount('clear', 0)" class="px-1.5 py-0.5 text-[10px] font-bold bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400 rounded">Clear</button>
+                                </div>
                             </div>
                             <div class="flex justify-between items-center text-sm font-bold text-slate-900 dark:text-white pt-2 border-t border-slate-200/80 dark:border-slate-800">
                                 <span class="text-slate-600 dark:text-slate-300">Net Total Bill:</span>
                                 <span class="text-2xl font-black text-emerald-600 dark:text-emerald-400 font-mono-num" id="cart-net-total">Rs. 0</span>
                             </div>
 
+                            <!-- Cash Tender & Change Due (Baqi) -->
+                            <div class="bg-slate-50 dark:bg-darkslate-950/80 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-2.5 space-y-1.5">
+                                <div class="flex justify-between items-center text-xs">
+                                    <span class="font-bold text-slate-600 dark:text-slate-400">💵 Cash Received</span>
+                                    <input type="number" id="cart-cash-tender" value="" min="0" placeholder="0" oninput="calculateChangeDue()"
+                                           class="w-24 bg-white dark:bg-darkslate-900 border border-slate-300 dark:border-slate-700 text-right px-2 py-1 rounded-lg text-xs text-slate-900 dark:text-white font-mono-num font-bold focus:outline-none focus:border-emerald-500">
+                                </div>
+                                <div class="flex items-center justify-between gap-1">
+                                    <button type="button" onclick="setExactCash()" class="flex-1 py-1 text-[10px] font-bold bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 rounded-lg transition">Exact</button>
+                                    <button type="button" onclick="setTenderAmount(500)" class="flex-1 py-1 text-[10px] font-bold bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 rounded-lg transition">500</button>
+                                    <button type="button" onclick="setTenderAmount(1000)" class="flex-1 py-1 text-[10px] font-bold bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 rounded-lg transition">1k</button>
+                                    <button type="button" onclick="setTenderAmount(2000)" class="flex-1 py-1 text-[10px] font-bold bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 rounded-lg transition">2k</button>
+                                    <button type="button" onclick="setTenderAmount(5000)" class="flex-1 py-1 text-[10px] font-bold bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 rounded-lg transition">5k</button>
+                                </div>
+                                <div id="cart-change-due-row" class="hidden flex justify-between items-center pt-1 border-t border-slate-200/70 dark:border-slate-800 text-xs">
+                                    <span id="cart-change-label" class="font-bold text-emerald-700 dark:text-emerald-400">Change Due (Baqi):</span>
+                                    <span id="cart-change-due" class="font-mono-num font-black text-sm text-emerald-600 dark:text-emerald-400">Rs. 0</span>
+                                </div>
+                            </div>
+
                             <!-- Actions -->
-                            <div class="grid grid-cols-2 gap-2.5 pt-2">
+                            <div class="grid grid-cols-2 gap-2.5 pt-1">
                                 <button onclick="submitPosOrder(false)" class="bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold py-2.5 px-3 rounded-2xl text-xs transition-all flex items-center justify-center space-x-1.5 shadow-sm active:scale-95">
                                     <span>💾</span>
                                     <span>Record Order</span>
                                 </button>
-                                <button onclick="submitPosOrder(true)" class="bg-gradient-to-r from-rose-600 via-rose-600 to-rose-700 hover:from-rose-500 hover:to-rose-600 text-white font-black py-2.5 px-3 rounded-2xl text-xs transition-all shadow-glow-cherry flex items-center justify-center space-x-1.5 active:scale-95">
+                                <button onclick="submitPosOrder(true)" class="bg-gradient-to-r from-rose-600 via-rose-600 to-rose-700 hover:from-rose-500 hover:to-rose-600 text-white font-black py-2.5 px-3 rounded-2xl text-xs transition-all shadow-glow-cherry flex items-center justify-center space-x-1.5 active:scale-95" title="Shortcut: Alt+P">
                                     <span>🖨️</span>
                                     <span>Place & Print</span>
                                 </button>
@@ -675,31 +715,48 @@ def render_pos_html() -> str:
         <!-- ───────────────────────────────────────────── -->
         <div id="tab-content-orders" class="hidden space-y-4">
 
-            <!-- Filter Status Bar -->
-            <div class="bg-white dark:bg-darkslate-850 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm transition-colors">
-                <div class="flex items-center space-x-2 overflow-x-auto pb-1" id="order-status-filters">
-                    <button onclick="filterOrderStatus('all')" class="status-filter-btn active px-3.5 py-1.5 bg-rose-600 text-white rounded-full text-xs font-bold whitespace-nowrap shadow-sm">
-                        All Orders
-                    </button>
-                    <button onclick="filterOrderStatus('pending')" class="status-filter-btn px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-amber-700 dark:text-amber-400 rounded-full text-xs font-bold whitespace-nowrap transition">
-                        🟡 Pending
-                    </button>
-                    <button onclick="filterOrderStatus('preparing')" class="status-filter-btn px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-sky-700 dark:text-sky-400 rounded-full text-xs font-bold whitespace-nowrap transition">
-                        🔵 Preparing
-                    </button>
-                    <button onclick="filterOrderStatus('out_for_delivery')" class="status-filter-btn px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-purple-700 dark:text-purple-400 rounded-full text-xs font-bold whitespace-nowrap transition">
-                        🟣 Out for Delivery
-                    </button>
-                    <button onclick="filterOrderStatus('completed')" class="status-filter-btn px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-emerald-700 dark:text-emerald-400 rounded-full text-xs font-bold whitespace-nowrap transition">
-                        🟢 Completed
-                    </button>
-                    <button onclick="filterOrderStatus('cancelled')" class="status-filter-btn px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-rose-700 dark:text-rose-400 rounded-full text-xs font-bold whitespace-nowrap transition">
-                        🔴 Cancelled
-                    </button>
+            <!-- Filter Status & Search Bar -->
+            <div class="bg-white dark:bg-darkslate-850 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-3 sm:p-4 space-y-3 shadow-sm transition-colors">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center space-x-2 overflow-x-auto pb-1" id="order-status-filters">
+                        <button onclick="filterOrderStatus('all')" class="status-filter-btn active px-3.5 py-1.5 bg-rose-600 text-white rounded-full text-xs font-bold whitespace-nowrap shadow-sm">
+                            All Orders
+                        </button>
+                        <button onclick="filterOrderStatus('pending')" class="status-filter-btn px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-amber-700 dark:text-amber-400 rounded-full text-xs font-bold whitespace-nowrap transition">
+                            🟡 Pending
+                        </button>
+                        <button onclick="filterOrderStatus('preparing')" class="status-filter-btn px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-sky-700 dark:text-sky-400 rounded-full text-xs font-bold whitespace-nowrap transition">
+                            🔵 Preparing
+                        </button>
+                        <button onclick="filterOrderStatus('out_for_delivery')" class="status-filter-btn px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-purple-700 dark:text-purple-400 rounded-full text-xs font-bold whitespace-nowrap transition">
+                            🟣 Out for Delivery
+                        </button>
+                        <button onclick="filterOrderStatus('completed')" class="status-filter-btn px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-emerald-700 dark:text-emerald-400 rounded-full text-xs font-bold whitespace-nowrap transition">
+                            🟢 Completed
+                        </button>
+                        <button onclick="filterOrderStatus('cancelled')" class="status-filter-btn px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-rose-700 dark:text-rose-400 rounded-full text-xs font-bold whitespace-nowrap transition">
+                            🔴 Cancelled
+                        </button>
+                    </div>
+
+                    <div class="text-xs text-slate-500 dark:text-slate-400 font-semibold">
+                        Showing <span id="orders-count-label" class="text-slate-900 dark:text-white font-bold font-mono-num">0</span> orders
+                    </div>
                 </div>
 
-                <div class="text-xs text-slate-500 dark:text-slate-400 font-semibold">
-                    Showing <span id="orders-count-label" class="text-slate-900 dark:text-white font-bold font-mono-num">0</span> orders
+                <!-- Search & Channel Filters -->
+                <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-slate-100 dark:border-slate-800/80">
+                    <div class="relative flex-1 min-w-[200px]">
+                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs">🔍</span>
+                        <input type="text" id="orders-search-input" oninput="renderOrdersPipeline()" placeholder="Search Order ID, Customer Name, or Phone..."
+                               class="w-full bg-slate-50 dark:bg-darkslate-950 border border-slate-200 dark:border-slate-700/80 rounded-xl pl-8 pr-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-rose-500">
+                    </div>
+                    <div class="flex items-center space-x-1.5" id="order-channel-filters">
+                        <button onclick="filterOrderChannel('all')" class="channel-filter-btn active px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900 transition">All</button>
+                        <button onclick="filterOrderChannel('delivery')" class="channel-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 transition">🛵 WhatsApp</button>
+                        <button onclick="filterOrderChannel('counter')" class="channel-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 transition">🛍️ Counter</button>
+                        <button onclick="filterOrderChannel('dine_in')" class="channel-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 transition">🍽️ Dine-in</button>
+                    </div>
                 </div>
             </div>
 
@@ -713,14 +770,24 @@ def render_pos_html() -> str:
     </main>
 
     <!-- ───────────────────────────────────────────── -->
-    <!-- 🖨️ 80mm THERMAL RECEIPT MODAL -->
+    <!-- 🖨️ 80mm THERMAL RECEIPT & KOT MODAL -->
     <!-- ───────────────────────────────────────────── -->
     <div id="receipt-modal-backdrop" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white text-slate-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl relative space-y-4 max-h-[90vh] overflow-y-auto">
             <!-- Modal Header -->
             <div class="flex items-center justify-between no-print border-b border-slate-200 pb-3">
-                <span class="font-extrabold text-sm text-slate-800">Print Preview (80mm Thermal)</span>
+                <span class="font-extrabold text-sm text-slate-800">Print Preview (80mm)</span>
                 <button onclick="closeReceiptModal()" class="text-slate-400 hover:text-slate-600 text-lg font-bold">✕</button>
+            </div>
+
+            <!-- Mode Switcher: Customer Bill vs Kitchen Order Ticket (KOT) -->
+            <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl no-print">
+                <button id="btn-mode-bill" onclick="switchReceiptMode('bill')" class="py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition">
+                    🧾 Customer Bill
+                </button>
+                <button id="btn-mode-kot" onclick="switchReceiptMode('kot')" class="py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">
+                    👨‍🍳 Kitchen Ticket (KOT)
+                </button>
             </div>
 
             <!-- Printable Slip Content -->
@@ -729,13 +796,17 @@ def render_pos_html() -> str:
             </div>
 
             <!-- Modal Actions -->
-            <div class="flex space-x-2 pt-2 border-t border-slate-200 no-print">
-                <button onclick="closeReceiptModal()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition">
+            <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-200 no-print">
+                <button onclick="closeReceiptModal()" class="py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition">
                     Close
                 </button>
-                <button onclick="window.print()" class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-black text-xs rounded-xl shadow-md transition flex items-center justify-center space-x-1.5 active:scale-95">
+                <button onclick="printInMode('kot')" class="py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-black text-xs rounded-xl shadow-md transition flex items-center justify-center space-x-1 active:scale-95">
+                    <span>👨‍🍳</span>
+                    <span>Print KOT</span>
+                </button>
+                <button onclick="printInMode('bill')" class="py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-black text-xs rounded-xl shadow-md transition flex items-center justify-center space-x-1 active:scale-95">
                     <span>🖨️</span>
-                    <span>Print Receipt</span>
+                    <span>Print Bill</span>
                 </button>
             </div>
         </div>
@@ -753,15 +824,113 @@ def render_pos_html() -> str:
         let allOrders = [];
         let salesStats = {};
         let activeOrderStatusFilter = 'all';
+        let activeOrderChannelFilter = 'all';
         let salesChartInstance = null;
         let statusChartInstance = null;
+        let audioAlertsEnabled = true;
+        let knownOrderIds = new Set();
+        let initialLoadComplete = false;
+        let currentReceiptOrder = null;
+        let currentReceiptMode = 'bill';
 
         function initApp() {
             initTheme();
             startClock();
+            setupKeyboardShortcuts();
             fetchMenuData();
             fetchSalesStatsAndOrders();
             setInterval(fetchSalesStatsAndOrders, 15000);
+        }
+
+        // ─────────────────────────────────────────────
+        // 🔔 Web Audio API Order Bell Chime
+        // ─────────────────────────────────────────────
+        function toggleAudioAlert() {
+            audioAlertsEnabled = !audioAlertsEnabled;
+            const btn = document.getElementById('btn-audio-alert');
+            const icon = document.getElementById('audio-alert-icon');
+            const text = document.getElementById('audio-alert-text');
+            if (audioAlertsEnabled) {
+                if (icon) icon.innerText = '🔔';
+                if (text) text.innerText = 'Alerts ON';
+                if (btn) {
+                    btn.className = 'bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 px-3 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition shadow-sm active:scale-95';
+                }
+                playOrderChime();
+            } else {
+                if (icon) icon.innerText = '🔕';
+                if (text) text.innerText = 'Muted';
+                if (btn) {
+                    btn.className = 'bg-slate-100 hover:bg-slate-200 dark:bg-darkslate-850 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700/80 px-3 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition shadow-sm active:scale-95';
+                }
+            }
+        }
+
+        function playOrderChime() {
+            if (!audioAlertsEnabled) return;
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const now = ctx.currentTime;
+
+                // Tone 1 (880 Hz - A5)
+                const osc1 = ctx.createOscillator();
+                const gain1 = ctx.createGain();
+                osc1.type = 'sine';
+                osc1.frequency.setValueAtTime(880, now);
+                gain1.gain.setValueAtTime(0.001, now);
+                gain1.gain.exponentialRampToValueAtTime(0.25, now + 0.02);
+                gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+                osc1.connect(gain1);
+                gain1.connect(ctx.destination);
+                osc1.start(now);
+                osc1.stop(now + 0.36);
+
+                // Tone 2 (1318.5 Hz - E6)
+                const osc2 = ctx.createOscillator();
+                const gain2 = ctx.createGain();
+                osc2.type = 'sine';
+                osc2.frequency.setValueAtTime(1318.5, now + 0.14);
+                gain2.gain.setValueAtTime(0.001, now + 0.14);
+                gain2.gain.exponentialRampToValueAtTime(0.25, now + 0.16);
+                gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+                osc2.connect(gain2);
+                gain2.connect(ctx.destination);
+                osc2.start(now + 0.14);
+                osc2.stop(now + 0.66);
+            } catch (e) {
+                console.warn('Audio chime blocked by browser:', e);
+            }
+        }
+
+        function toggleShortcutsGuide() {
+            alert(
+                "⌨️ POS Keyboard Shortcuts:\\n\\n" +
+                "• Alt + 1 : Switch to POS Terminal\\n" +
+                "• Alt + 2 : Switch to Sales Analytics\\n" +
+                "• Alt + 3 : Switch to Kitchen Orders (KDS)\\n" +
+                "• Alt + P : Place & Print Current Order\\n" +
+                "• Alt + C : Clear Cart\\n" +
+                "• Esc     : Close Print Preview Modal"
+            );
+        }
+
+        function setupKeyboardShortcuts() {
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeReceiptModal();
+                    return;
+                }
+                if (e.altKey) {
+                    const k = e.key.toLowerCase();
+                    if (k === '1') { e.preventDefault(); switchTab('pos'); }
+                    else if (k === '2') { e.preventDefault(); switchTab('sales'); }
+                    else if (k === '3') { e.preventDefault(); switchTab('orders'); }
+                    else if (k === 'p') { e.preventDefault(); submitPosOrder(true); }
+                    else if (k === 'c') { e.preventDefault(); if (confirm('Clear current cart?')) clearCart(); }
+                }
+            });
         }
 
         if (document.readyState === 'loading') {
@@ -1054,6 +1223,8 @@ def render_pos_html() -> str:
             document.getElementById('cart-special-notes').value = '';
             document.getElementById('cart-delivery-fee').value = '0';
             document.getElementById('cart-discount').value = '0';
+            const tenderInput = document.getElementById('cart-cash-tender');
+            if (tenderInput) tenderInput.value = '';
             selectOrderType('counter');
             renderCart();
         }
@@ -1105,7 +1276,74 @@ def render_pos_html() -> str:
 
             document.getElementById('cart-subtotal').innerText = `Rs. ${subtotal.toLocaleString()}`;
             document.getElementById('cart-net-total').innerText = `Rs. ${net.toLocaleString()}`;
+            calculateChangeDue(net);
             return { subtotal, delivery, discount, net };
+        }
+
+        function applyQuickDiscount(mode, val) {
+            const discountInput = document.getElementById('cart-discount');
+            if (!discountInput) return;
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            if (mode === 'clear') {
+                discountInput.value = 0;
+            } else if (mode === 'fixed') {
+                discountInput.value = val;
+            } else if (mode === 'pct') {
+                discountInput.value = Math.round((subtotal * val) / 100);
+            }
+            calculateCartTotal();
+        }
+
+        function setTenderAmount(amount) {
+            const tenderInput = document.getElementById('cart-cash-tender');
+            if (tenderInput) {
+                tenderInput.value = amount;
+                calculateChangeDue();
+            }
+        }
+
+        function setExactCash() {
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            const delivery = parseInt(document.getElementById('cart-delivery-fee').value) || 0;
+            const discount = parseInt(document.getElementById('cart-discount').value) || 0;
+            const net = Math.max(0, subtotal + delivery - discount);
+            setTenderAmount(net);
+        }
+
+        function calculateChangeDue(precomputedNet = null) {
+            const tenderEl = document.getElementById('cart-cash-tender');
+            const rowEl = document.getElementById('cart-change-due-row');
+            const labelEl = document.getElementById('cart-change-label');
+            const valEl = document.getElementById('cart-change-due');
+            if (!tenderEl || !rowEl || !labelEl || !valEl) return;
+
+            let net = precomputedNet;
+            if (net === null) {
+                const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+                const delivery = parseInt(document.getElementById('cart-delivery-fee').value) || 0;
+                const discount = parseInt(document.getElementById('cart-discount').value) || 0;
+                net = Math.max(0, subtotal + delivery - discount);
+            }
+
+            const tender = parseInt(tenderEl.value) || 0;
+            if (tender <= 0 || net <= 0) {
+                rowEl.classList.add('hidden');
+                return;
+            }
+
+            rowEl.classList.remove('hidden');
+            const diff = tender - net;
+            if (diff >= 0) {
+                labelEl.innerText = 'Change Due (Baqi):';
+                labelEl.className = 'font-bold text-emerald-700 dark:text-emerald-400';
+                valEl.innerText = `Rs. ${diff.toLocaleString()}`;
+                valEl.className = 'font-mono-num font-black text-sm text-emerald-600 dark:text-emerald-400';
+            } else {
+                labelEl.innerText = 'Remaining Due:';
+                labelEl.className = 'font-bold text-amber-700 dark:text-amber-400';
+                valEl.innerText = `Rs. ${Math.abs(diff).toLocaleString()}`;
+                valEl.className = 'font-mono-num font-black text-sm text-amber-600 dark:text-amber-400';
+            }
         }
 
         async function submitPosOrder(andPrint = false) {
@@ -1168,7 +1406,20 @@ def render_pos_html() -> str:
                 const res = await fetch('/api/sales/stats');
                 const data = await res.json();
                 salesStats = data;
-                allOrders = data.recent_orders || [];
+                const incomingOrders = data.recent_orders || [];
+
+                // Check for new incoming orders to ring bell
+                if (initialLoadComplete) {
+                    const hasNewPendingOrder = incomingOrders.some(o => !knownOrderIds.has(o.order_id) && o.status === 'pending');
+                    if (hasNewPendingOrder) {
+                        playOrderChime();
+                    }
+                } else {
+                    initialLoadComplete = true;
+                }
+                incomingOrders.forEach(o => knownOrderIds.add(o.order_id));
+
+                allOrders = incomingOrders;
 
                 updateKPICards(data);
                 renderAnalyticsView(data);
@@ -1582,7 +1833,7 @@ def render_pos_html() -> str:
         }
 
         // ─────────────────────────────────────────────
-        // 🍳 Kitchen & Orders Pipeline Logic
+        // 🍳 Kitchen & Orders Pipeline Logic (KDS)
         // ─────────────────────────────────────────────
         function filterOrderStatus(status) {
             activeOrderStatusFilter = status;
@@ -1595,20 +1846,61 @@ def render_pos_html() -> str:
             renderOrdersPipeline();
         }
 
+        function filterOrderChannel(channel) {
+            activeOrderChannelFilter = channel;
+            document.querySelectorAll('.channel-filter-btn').forEach(b => {
+                b.classList.remove('active', 'bg-slate-800', 'text-white', 'dark:bg-slate-200', 'dark:text-slate-900');
+                b.classList.add('bg-slate-100', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300');
+            });
+            event.target.classList.add('active', 'bg-slate-800', 'text-white', 'dark:bg-slate-200', 'dark:text-slate-900');
+            event.target.classList.remove('bg-slate-100', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300');
+            renderOrdersPipeline();
+        }
+
+        function getOrderAgeInfo(dateOrStr) {
+            if (!dateOrStr) return { text: '', isDelayed: false };
+            let d = new Date(dateOrStr);
+            if (isNaN(d.getTime())) {
+                let isoStr = String(dateOrStr).trim().replace(' ', 'T');
+                if (!isoStr.endsWith('Z') && !isoStr.includes('+')) isoStr += 'Z';
+                d = new Date(isoStr);
+            }
+            if (isNaN(d.getTime())) return { text: '', isDelayed: false };
+            const diffMins = Math.max(0, Math.floor((Date.now() - d.getTime()) / 60000));
+            if (diffMins < 1) return { text: 'Just now', isDelayed: false };
+            if (diffMins < 60) return { text: `${diffMins}m ago`, isDelayed: diffMins >= 15 };
+            const hrs = Math.floor(diffMins / 60);
+            const rem = diffMins % 60;
+            return { text: `${hrs}h ${rem}m ago`, isDelayed: true };
+        }
+
         function renderOrdersPipeline() {
             const grid = document.getElementById('orders-pipeline-grid');
             if (!grid) return;
             grid.innerHTML = '';
 
+            const searchVal = (document.getElementById('orders-search-input')?.value || '').trim().toLowerCase();
+
             let filtered = allOrders;
             if (activeOrderStatusFilter !== 'all') {
                 filtered = filtered.filter(o => o.status === activeOrderStatusFilter);
+            }
+            if (activeOrderChannelFilter !== 'all') {
+                filtered = filtered.filter(o => o.order_type === activeOrderChannelFilter);
+            }
+            if (searchVal) {
+                filtered = filtered.filter(o =>
+                    (o.order_id || '').toLowerCase().includes(searchVal) ||
+                    (o.customer_name || '').toLowerCase().includes(searchVal) ||
+                    (o.customer_phone || '').toLowerCase().includes(searchVal) ||
+                    (o.address || '').toLowerCase().includes(searchVal)
+                );
             }
 
             document.getElementById('orders-count-label').innerText = filtered.length;
 
             if (filtered.length === 0) {
-                grid.innerHTML = `<div class="col-span-full py-20 text-center text-slate-400 dark:text-slate-500 text-sm font-medium">No orders found in this category.</div>`;
+                grid.innerHTML = `<div class="col-span-full py-20 text-center text-slate-400 dark:text-slate-500 text-sm font-medium">No orders found matching these filters.</div>`;
                 return;
             }
 
@@ -1636,6 +1928,26 @@ def render_pos_html() -> str:
                     dine_in: '<span class="bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10px] px-2 py-0.5 rounded-lg font-bold">🍽️ Dine-in</span>'
                 }[order.order_type] || '';
 
+                const ageInfo = getOrderAgeInfo(order.timestamp);
+                const isActiveKds = ['pending', 'preparing'].includes(order.status);
+                const ageBadge = ageInfo.text ? (
+                    (isActiveKds && ageInfo.isDelayed)
+                        ? `<span class="bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30 text-[10px] font-extrabold px-2 py-0.5 rounded-full animate-pulse">⚠️ ${ageInfo.text}</span>`
+                        : `<span class="text-[10px] font-semibold text-slate-500 dark:text-slate-400">⏱️ ${ageInfo.text}</span>`
+                ) : '';
+
+                // 1-Click KDS Progression Action
+                let quickActionBtn = '';
+                if (order.status === 'pending') {
+                    quickActionBtn = `<button onclick="updateOrderStatus('${order.order_id}', 'preparing')" class="px-2.5 py-1.5 bg-sky-500 hover:bg-sky-600 text-white text-[11px] font-bold rounded-xl shadow-sm transition active:scale-95">🍳 Cook</button>`;
+                } else if (order.status === 'preparing') {
+                    const nextStatus = order.order_type === 'delivery' ? 'out_for_delivery' : 'completed';
+                    const nextLabel = order.order_type === 'delivery' ? '🛵 Dispatch' : '✅ Ready';
+                    quickActionBtn = `<button onclick="updateOrderStatus('${order.order_id}', '${nextStatus}')" class="px-2.5 py-1.5 bg-purple-600 hover:bg-purple-700 text-white text-[11px] font-bold rounded-xl shadow-sm transition active:scale-95">${nextLabel}</button>`;
+                } else if (order.status === 'out_for_delivery') {
+                    quickActionBtn = `<button onclick="updateOrderStatus('${order.order_id}', 'completed')" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold rounded-xl shadow-sm transition active:scale-95">✅ Complete</button>`;
+                }
+
                 const noteHtml = order.special_notes ? `
                     <div class="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-2.5 text-xs text-amber-900 dark:text-amber-200">
                         <strong>📝 Special Note:</strong> ${order.special_notes}
@@ -1646,8 +1958,11 @@ def render_pos_html() -> str:
 
                 card.innerHTML = `
                     <div class="space-y-3">
-                        <div class="flex items-center justify-between">
-                            <span class="font-extrabold text-sm text-sky-600 dark:text-sky-400 font-mono-num">${order.order_id}</span>
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center space-x-2">
+                                <span class="font-extrabold text-sm text-sky-600 dark:text-sky-400 font-mono-num">${order.order_id}</span>
+                                ${ageBadge}
+                            </div>
                             <div class="flex items-center space-x-1.5">
                                 ${typeBadge}
                                 ${statusBadge}
@@ -1668,17 +1983,25 @@ ${order.items_list || order.slip || 'Order items'}
                         ${noteHtml}
                     </div>
 
-                    <div class="pt-3 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
-                        <div>
-                            <span class="text-xs text-slate-500 dark:text-slate-400">Total:</span>
-                            <span class="text-lg font-black text-emerald-600 dark:text-emerald-400 font-mono-num ml-1">Rs. ${order.total}</span>
+                    <div class="pt-3 border-t border-slate-200/80 dark:border-slate-800 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="text-xs text-slate-500 dark:text-slate-400">Total:</span>
+                                <span class="text-lg font-black text-emerald-600 dark:text-emerald-400 font-mono-num ml-1">Rs. ${order.total}</span>
+                            </div>
+                            <div class="flex items-center space-x-1.5">
+                                ${quickActionBtn}
+                                <button onclick="openReceiptModalByOrderId('${order.order_id}', 'kot')" class="px-2 py-1.5 bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 text-[11px] font-bold rounded-xl transition" title="Kitchen Order Ticket (KOT)">
+                                    👨‍🍳 KOT
+                                </button>
+                                <button onclick="openReceiptModalByOrderId('${order.order_id}', 'bill')" class="px-2 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-[11px] font-bold rounded-xl transition" title="Print Customer Bill">
+                                    🧾
+                                </button>
+                            </div>
                         </div>
-                        <div class="flex items-center space-x-2">
-                            <button onclick="openReceiptModalByOrderId('${order.order_id}')" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold rounded-xl transition" title="Print 80mm Receipt">
-                                🖨️
-                            </button>
-                            <select onchange="updateOrderStatus('${order.order_id}', this.value)" class="bg-slate-50 dark:bg-darkslate-950 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 rounded-xl text-xs px-2.5 py-1.5 font-semibold focus:outline-none focus:border-rose-500">
-                                <option value="" disabled selected>Status...</option>
+                        <div class="flex justify-end">
+                            <select onchange="updateOrderStatus('${order.order_id}', this.value)" class="w-full bg-slate-50 dark:bg-darkslate-950 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 rounded-xl text-xs px-2.5 py-1.5 font-semibold focus:outline-none focus:border-rose-500">
+                                <option value="" disabled selected>Change Status Manually...</option>
                                 <option value="pending">🟡 Pending</option>
                                 <option value="preparing">🔵 Preparing</option>
                                 <option value="out_for_delivery">🟣 Out for Delivery</option>
@@ -1711,17 +2034,107 @@ ${order.items_list || order.slip || 'Order items'}
         }
 
         // ─────────────────────────────────────────────
-        // 🖨️ Thermal Receipt Printing Logic
+        // 🖨️ Dual Thermal Receipt & KOT Printing Logic
         // ─────────────────────────────────────────────
-        function openReceiptModalByOrderId(orderId) {
+        function openReceiptModalByOrderId(orderId, mode = 'bill') {
             const order = allOrders.find(o => o.order_id === orderId);
             if (order) {
-                openReceiptModal(order);
+                openReceiptModal(order, mode);
             }
         }
 
-        function openReceiptModal(order) {
+        function openReceiptModal(order, mode = 'bill') {
+            currentReceiptOrder = order;
+            currentReceiptMode = mode;
+            renderReceiptContent();
+            document.getElementById('receipt-modal-backdrop').classList.remove('hidden');
+        }
+
+        function switchReceiptMode(mode) {
+            currentReceiptMode = mode;
+            renderReceiptContent();
+        }
+
+        function printInMode(mode) {
+            currentReceiptMode = mode;
+            renderReceiptContent();
+            setTimeout(() => {
+                window.print();
+            }, 80);
+        }
+
+        function formatKotItems(rawText) {
+            if (!rawText) return '';
+            return rawText.split('\\n').map(line => {
+                let clean = line.trim();
+                if (!clean) return '';
+                // Strip trailing price like "— Rs. 700" or "- Rs. 700"
+                clean = clean.replace(/\\s*[—–-]\\s*Rs\\.?\\s*[\\d,]+/gi, '');
+                // Emphasize quantity like "• 2x Zinger Burger" -> "[ 2x ] Zinger Burger"
+                clean = clean.replace(/^[•*-]?\\s*(\\d+)\\s*x\\s*/i, '<div style="font-size: 12pt; font-weight: 900; padding: 4px 0; border-bottom: 1px dotted #ccc;"><span style="background: #000; color: #fff; padding: 1px 5px; margin-right: 6px;">$1x</span>');
+                if (!clean.startsWith('<div')) {
+                    clean = `<div style="font-size: 11pt; font-weight: bold; padding: 3px 0; border-bottom: 1px dotted #ccc;">${clean}`;
+                }
+                return clean + '</div>';
+            }).join('');
+        }
+
+        function renderReceiptContent() {
+            const order = currentReceiptOrder;
+            if (!order) return;
             const container = document.getElementById('thermal-receipt-modal');
+
+            // Update Mode Toggle Buttons
+            const btnBill = document.getElementById('btn-mode-bill');
+            const btnKot = document.getElementById('btn-mode-kot');
+            if (btnBill && btnKot) {
+                if (currentReceiptMode === 'bill') {
+                    btnBill.className = 'py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition';
+                    btnKot.className = 'py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+                } else {
+                    btnKot.className = 'py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-white shadow-sm transition';
+                    btnBill.className = 'py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+                }
+            }
+
+            if (currentReceiptMode === 'kot') {
+                const kotItemsHtml = formatKotItems(order.items_list || order.slip || '');
+                const noteSection = order.special_notes ? `
+                    <div style="border: 2px solid #000; padding: 8px; margin-top: 10px; font-size: 11pt; font-weight: bold; background: #f8f8f8;">
+                        ⚠️ KITCHEN NOTE:<br>${order.special_notes}
+                    </div>
+                ` : '';
+
+                container.innerHTML = `
+                    <div style="text-align: center; border-bottom: 2px solid #000; padding-bottom: 8px; margin-bottom: 8px;">
+                        <div style="font-size: 14pt; font-weight: 900; letter-spacing: 1px;">KITCHEN TICKET (KOT)</div>
+                        <div style="font-size: 10pt; font-weight: bold; margin-top: 2px;">CHERRY PERI FAST FOOD</div>
+                    </div>
+
+                    <div style="font-size: 10pt; margin-bottom: 10px; border-bottom: 2px dashed #000; padding-bottom: 8px;">
+                        <div style="display: flex; justify-content: space-between; font-size: 12pt; font-weight: 900;">
+                            <span>ORDER: ${order.order_id}</span>
+                            <span>${(order.order_type || 'COUNTER').toUpperCase()}</span>
+                        </div>
+                        <div style="margin-top: 4px;"><strong>TIME:</strong> ${formatPakistanTime(order.timestamp || new Date())}</div>
+                        <div><strong>TABLE / LOC:</strong> ${order.address || 'Counter'}</div>
+                        <div><strong>CUSTOMER:</strong> ${order.customer_name || 'Walk-in'}</div>
+                    </div>
+
+                    <div style="margin-bottom: 10px;">
+                        ${kotItemsHtml}
+                    </div>
+
+                    ${noteSection}
+
+                    <div style="text-align: center; border-top: 2px dashed #000; margin-top: 14px; padding-top: 6px; font-size: 9pt; font-weight: bold;">
+                        *** PREPARE IMMEDIATELY ***
+                    </div>
+                `;
+                return;
+            }
+
+            // Default: Customer Bill
             const noteSection = order.special_notes ? `
                 <div style="border-top: 1px dashed #000; margin-top: 6px; padding-top: 6px;">
                     <strong>NOTE:</strong> ${order.special_notes}
@@ -1759,8 +2172,6 @@ ${order.items_list || order.slip || ''}
                     Please visit again 🍕
                 </div>
             `;
-
-            document.getElementById('receipt-modal-backdrop').classList.remove('hidden');
         }
 
         function closeReceiptModal() {
