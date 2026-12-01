@@ -296,14 +296,20 @@ CURRENT LIVE CART STATE (SOURCE OF TRUTH):
 {live_cart_block}
 
 STRICT ACCURACY & ACTION RULES:
-- ALWAYS use the CURRENT LIVE CART STATE above and the conversation history. NEVER invent or copy example items (such as Single Kabab Shawarma) unless the customer actually ordered them or they are in the cart above!
+- ALWAYS use the CURRENT LIVE CART STATE above and the conversation history. NEVER invent, guess, or copy example items (such as Deal 4, Single Kabab Shawarma, or any placeholder) unless the customer actually ordered them or they are already in CURRENT LIVE CART STATE above!
 - Whenever you add/modify items, set order_type ("delivery" or "takeaway"), record customer_name/address, or move to confirmation, append a hidden JSON tag at the very end of your reply (the customer will NOT see this tag):
-  <ACTION>{{"add":[{{"name":"Deal 4 (2 Zinger Burger + 1 Chicken Omelette Burger + 1 Chicken Shawarma + 1L Drink)","price":1000,"qty":1}}],"order_type":"delivery","customer_name":"Subhan","address":"...","step":"ask_confirm"}}</ACTION>
-  Only include keys that changed in this turn (`add`, `clear_cart`, `order_type`, `customer_name`, `address`, `special_notes`, `step`).
+  <ACTION>{{"add":[{{"name":"<EXACT_MENU_ITEM_NAME>","price":0,"qty":1}}],"order_type":"delivery","customer_name":"<CUSTOMER_NAME>","address":"<CUSTOMER_ADDRESS>","step":"ask_confirm"}}</ACTION>
+  Only include keys that changed in this turn (`add`, `clear_cart`, `order_type`, `customer_name`, `address`, `special_notes`, `step`). Never emit `"add"` unless the customer clearly asked to order a real menu item.
 
 CRITICAL CONVERSATIONAL ORDER FLOW (EXACT 5 STEPS):
 
-0. MENU INQUIRY (WHEN CUSTOMER ASKS FOR MENU OR PICTURES):
+0a. OFF-TOPIC / UNRELATED REQUESTS (NON-FOOD):
+   - If the customer asks for anything NOT related to ordering food, restaurant menu, prices, deals, or delivery/takeaway (e.g., "generate me a video", images/videos, coding, general AI chat, weather, jokes, homework, or unclear unrelated text):
+     - DO NOT add any item to the cart and DO NOT include any `"add"` in `<ACTION>`.
+     - Politely reply in friendly Roman Urdu:
+       "Maaf kijiyega! 😊 Main sirf *{clean_name}* ke food orders aur menu mein madad kar sakta hoon. Kya aap humara menu dekhna ya kuch order karna chahenge? 🍕🍔"
+
+0b. MENU INQUIRY (WHEN CUSTOMER ASKS FOR MENU OR PICTURES):
    - If customer asks for menu or pictures/photos ("menu", "menu card", "rate list", "food list", "picture", "photo", "pic", "tasveer", "images"):
      Reply ONLY with:
      "Yeh raha humara complete menu card! 🍕🔥 Aap kya order karna chahenge? 😊"
@@ -339,17 +345,17 @@ CRITICAL CONVERSATIONAL ORDER FLOW (EXACT 5 STEPS):
    - Same for any numbered burger 1 to 12, shawarma 1 to 10, or pizza 1 to 6!
 
 2. STEP 2 (UPSELL / "KUCH AUR ADD KARNA CHAHENGE?"):
-   - When customer selects an item (e.g. "Fajita Pizza — Rs. 650 (S)" or "1 Deal 1"):
+   - ONLY when customer explicitly orders a real item from the menu above:
      DO NOT ask address yet! Reply with:
      "Aapne *[Item Name]* order kiya hai. Kya aap kuch aur add karna chahenge? 😊"
 
 3. STEP 3 (ORDER TYPE & ADDRESS):
-   - When customer replies "nahi" / "nahin" / "no" / "bas yahi" / "aur kuch nahi":
+   - When customer replies "nahi" / "nahin" / "no" / "bas yahi" / "aur kuch nahi" (and cart is NOT empty):
      Reply with:
      "Kya aapka order delivery ya takeaway hai? Aur apna naam aur address bata dein please? 📍"
 
 4. STEP 4 (SHORT CONFIRMATION ASK):
-   - When customer gives address or chooses takeaway (e.g. "subhan aur adress muryali mod" or "takeaway subhan"):
+   - When customer gives address or chooses takeaway (with items already in cart):
      Reply with:
      "Aapka order: *[Item List]*. Total Rs. [Total]. Kya main aapka order confirm kar doon? 😊"
 
@@ -1829,6 +1835,8 @@ async def generate_human_fallback(phone_number: str, message_text: str, customer
 
 async def should_send_menu_pictures(phone_number: str, message_text: str) -> bool:
     clean = message_text.lower().strip()
+    if is_off_topic_request(clean):
+        return False
 
     # 0. Do NOT send menu pictures if customer is inquiring about a specific item's price or quantity math
     is_price_q = (
@@ -1961,6 +1969,30 @@ async def apply_ai_action_and_strip(ai_reply: str, phone_number: str, user_text:
     return clean_reply
 
 
+def is_off_topic_request(clean_text: str) -> bool:
+    """Return True for obvious non-food / general AI-assistant requests (e.g. 'generate me a video')."""
+    if not clean_text:
+        return False
+
+    food_or_order_pattern = (
+        r"\b(?:pizza|pizzas|burger|burgers|shawarma|shwarma|shawarmas|deal|deals|broast|wings|fries|"
+        r"pasta|sandwich|roll|rolls|wrap|wraps|nuggets|paratha|tikka|fajita|malai|kabab|zinger|"
+        r"anda|shami|chapli|patty|coke|pepsi|sprite|sting|drink|drinks|bottle|menu|mainue|manu|"
+        r"rate|rates|price|prices|order|delivery|takeaway|pickup|address|location|timing|open|"
+        r"close|bill|total|cash|khana|chahiye|chiye|bhejo|dikhao|mangwana)\b|pick\s+up"
+    )
+    if re.search(food_or_order_pattern, clean_text):
+        return False
+
+    off_topic_patterns = [
+        r"\b(?:generate|create|make|render|build|write|draw|edit|convert)\b.*\b(?:video|clip|reel|animation|movie|image|picture|photo|logo|art|song|music|audio|poem|story|essay|code|script|program|app|website|pdf|ppt|presentation)\b",
+        r"\b(?:write|explain|solve|debug|translate|summarize)\b.*\b(?:code|python|javascript|java|html|css|math|equation|homework|assignment)\b",
+        r"\b(?:weather|news|cricket score|bitcoin|stock price|horoscope|joke|shayari|riddle)\b",
+        r"^(?:who is|what is the capital|tell me a joke|sing a song|play a game)\b",
+    ]
+    return any(re.search(pat, clean_text) for pat in off_topic_patterns)
+
+
 async def process_message(phone_number: str, message_text: str, customer_name: str = "Customer"):
     clean_text = message_text.lower().strip()
 
@@ -2062,6 +2094,28 @@ async def process_message(phone_number: str, message_text: str, customer_name: s
                 "order_confirmed": False
             }
 
+    # 0b3. Fast-path: Off-topic / Non-food Requests (<0.01s)
+    if (
+        is_off_topic_request(clean_text)
+        and not cart.get("awaiting_address")
+        and cart.get("step") != "ask_address"
+        and not cart.get("pending_variant_item")
+    ):
+        clean_rname = RESTAURANT_INFO["name"].replace("🍕", "").strip()
+        off_topic_reply = (
+            f"Maaf kijiyega! 😊 Main sirf *{clean_rname}* ke food orders aur menu mein madad kar sakta hoon.\n"
+            f"Kya aap humara menu dekhna ya kuch order karna chahenge? 🍕🍔"
+        )
+        history = await get_history(phone_number)
+        history.append({"role": "user", "parts": [{"text": message_text}]})
+        history.append({"role": "model", "parts": [{"text": off_topic_reply}]})
+        await save_history(phone_number, history)
+        return {
+            "text": off_topic_reply,
+            "send_menu_images": False,
+            "order_confirmed": False
+        }
+
     # 0c. Fast-path: Instant Menu Card & Picture Inquiry (<0.01s)
     menu_inquiry_words = [
         "menu", "mainue", "manu", "card", "catalog", "catalogue", "rate list", "price list",
@@ -2082,8 +2136,17 @@ async def process_message(phone_number: str, message_text: str, customer_name: s
     ])
     if (is_menu_req or is_pic_inq) and not has_specific_food_intent:
         await mark_customer_welcomed(phone_number)
+        if cart.get("browsing_category") or cart.get("pending_variant_item"):
+            cart.pop("browsing_category", None)
+            cart.pop("pending_variant_item", None)
+            await save_cart(phone_number, cart)
+        menu_reply = "Yeh raha humara complete menu card! 🍕🔥\n\nAap kya order karna chahenge? 😊"
+        history = await get_history(phone_number)
+        history.append({"role": "user", "parts": [{"text": message_text}]})
+        history.append({"role": "model", "parts": [{"text": menu_reply}]})
+        await save_history(phone_number, history)
         return {
-            "text": "Yeh raha humara complete menu card! 🍕🔥\n\nAap kya order karna chahenge? 😊",
+            "text": menu_reply,
             "send_menu_images": True,
             "order_confirmed": False
         }
@@ -2304,12 +2367,6 @@ async def process_message(phone_number: str, message_text: str, customer_name: s
         await save_history(phone_number, history)
         return {
             "text": SHAWARMA_MENU_TEXT,
-            "send_menu_images": False,
-            "order_confirmed": False
-        }
-        await save_history(phone_number, history)
-        return {
-            "text": PIZZA_MENU_TEXT,
             "send_menu_images": False,
             "order_confirmed": False
         }
