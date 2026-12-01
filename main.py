@@ -13,7 +13,7 @@ import httpx
 from dotenv import load_dotenv
 
 from chatbot import process_message, get_kv, set_kv
-from menu import MENU_PAGES, MENU
+from menu import MENU_PAGES, MENU, get_item_image_url
 from voice import transcribe_whatsapp_voice, transcribe_audio_bytes, download_evolution_media
 from database import (
     init_db, seed_menu_items, db_save_order, db_get_recent_orders, is_postgres,
@@ -56,8 +56,9 @@ async def startup_event():
     except Exception as e:
         print(f"[STARTUP WARN] DB initialization error: {e}")
 
-if os.path.exists("static"):
-    app.mount("/static", StaticFiles(directory="static"), name="static")
+STATIC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
+if os.path.exists(STATIC_DIR):
+    app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 # ─────────────────────────────────────────────
 # ⚡ High-Performance Reusable Connection Pool
@@ -573,6 +574,7 @@ async def get_pos_menu():
     for cat_key, cat in MENU.items():
         cat_name = cat.get("name", cat_key)
         for item in cat.get("items", []):
+            img_url = get_item_image_url(item["id"], item["name"], cat_key)
             if "prices" in item and isinstance(item["prices"], dict):
                 for sz, pr in item["prices"].items():
                     flat_items.append({
@@ -580,7 +582,8 @@ async def get_pos_menu():
                         "name": f"{item['name']} ({sz.title()})",
                         "price": pr,
                         "category": cat_key,
-                        "category_name": cat_name
+                        "category_name": cat_name,
+                        "image": img_url
                     })
             else:
                 flat_items.append({
@@ -588,7 +591,8 @@ async def get_pos_menu():
                     "name": item["name"],
                     "price": item.get("price", 0),
                     "category": cat_key,
-                    "category_name": cat_name
+                    "category_name": cat_name,
+                    "image": img_url
                 })
     return {"categories": MENU, "items": flat_items}
 

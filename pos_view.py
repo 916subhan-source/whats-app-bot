@@ -367,39 +367,48 @@ def render_pos_html() -> str:
                         </div>
 
                         <!-- Category Filter Buttons -->
-                        <div class="flex items-center gap-2 overflow-x-auto pb-1.5 scrollbar-thin" id="category-pills">
-                            <button onclick="filterCategory('all')" class="cat-pill active px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all">
-                                🌟 All Items
+                        <div class="flex items-center gap-1.5 overflow-x-auto pb-1.5 scrollbar-thin" id="category-pills">
+                            <button onclick="filterCategory('all')" class="cat-pill active px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition-all">
+                                🌟 All
                             </button>
-                            <button onclick="filterCategory('deals')" class="cat-pill px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-full text-xs font-bold whitespace-nowrap transition-all">
-                                🌟 Deals (1-26)
+                            <button onclick="filterCategory('deals')" class="cat-pill px-3 py-1 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-full text-[11px] font-bold whitespace-nowrap transition-all">
+                                🌟 Deals
                             </button>
-                            <button onclick="filterCategory('pizza_regular')" class="cat-pill px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-full text-xs font-bold whitespace-nowrap transition-all">
-                                🍕 Regular Pizzas
+                            <button onclick="filterCategory('pizza_regular')" class="cat-pill px-3 py-1 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-full text-[11px] font-bold whitespace-nowrap transition-all">
+                                🍕 Reg Pizza
                             </button>
-                            <button onclick="filterCategory('pizza_special')" class="cat-pill px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-full text-xs font-bold whitespace-nowrap transition-all">
-                                🍕 Special Pizzas
+                            <button onclick="filterCategory('pizza_special')" class="cat-pill px-3 py-1 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-full text-[11px] font-bold whitespace-nowrap transition-all">
+                                🍕 Sp Pizza
                             </button>
-                            <button onclick="filterCategory('burgers')" class="cat-pill px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-full text-xs font-bold whitespace-nowrap transition-all">
+                            <button onclick="filterCategory('burgers')" class="cat-pill px-3 py-1 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-full text-[11px] font-bold whitespace-nowrap transition-all">
                                 🍔 Burgers
                             </button>
-                            <button onclick="filterCategory('shawarma')" class="cat-pill px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-full text-xs font-bold whitespace-nowrap transition-all">
+                            <button onclick="filterCategory('shawarma')" class="cat-pill px-3 py-1 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-full text-[11px] font-bold whitespace-nowrap transition-all">
                                 🌯 Shawarma
                             </button>
-                            <button onclick="filterCategory('paratha_rolls')" class="cat-pill px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-full text-xs font-bold whitespace-nowrap transition-all">
-                                🌯 Paratha Rolls
+                            <button onclick="filterCategory('paratha_roll')" class="cat-pill px-3 py-1 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-full text-[11px] font-bold whitespace-nowrap transition-all">
+                                🌯 Paratha Roll
                             </button>
-                            <button onclick="filterCategory('fries')" class="cat-pill px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-full text-xs font-bold whitespace-nowrap transition-all">
-                                🍟 Fries & Sides
+                            <button onclick="filterCategory('wraps')" class="cat-pill px-3 py-1 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-full text-[11px] font-bold whitespace-nowrap transition-all">
+                                🌯 Wraps
                             </button>
-                            <button onclick="filterCategory('drinks')" class="cat-pill px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-full text-xs font-bold whitespace-nowrap transition-all">
-                                🥤 Drinks
+                            <button onclick="filterCategory('pasta')" class="cat-pill px-3 py-1 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-full text-[11px] font-bold whitespace-nowrap transition-all">
+                                🍝 Pasta
+                            </button>
+                            <button onclick="filterCategory('sandwich')" class="cat-pill px-3 py-1 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-full text-[11px] font-bold whitespace-nowrap transition-all">
+                                🥪 Sandwich
+                            </button>
+                            <button onclick="filterCategory('fries')" class="cat-pill px-3 py-1 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-full text-[11px] font-bold whitespace-nowrap transition-all">
+                                🍟 Fries
+                            </button>
+                            <button onclick="filterCategory('wings_nuggets')" class="cat-pill px-3 py-1 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-full text-[11px] font-bold whitespace-nowrap transition-all">
+                                🍗 Wings & Nuggets
                             </button>
                         </div>
                     </div>
 
                     <!-- Items Grid -->
-                    <div id="pos-items-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5 max-h-[660px] overflow-y-auto pr-1">
+                    <div id="pos-items-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-2.5 max-h-[680px] overflow-y-auto pr-1">
                         <!-- Populated by JS -->
                     </div>
                 </div>
@@ -1104,7 +1113,8 @@ def render_pos_html() -> str:
             document.querySelectorAll('#category-pills .cat-pill').forEach(b => {
                 b.classList.remove('active');
             });
-            event.target.classList.add('active');
+            const btn = event.target.closest('.cat-pill');
+            if (btn) btn.classList.add('active');
             renderMenuItems();
         }
 
@@ -1123,10 +1133,35 @@ def render_pos_html() -> str:
             if (category === 'deals') return '🌟';
             if (category && category.includes('pizza')) return '🍕';
             if (category === 'burgers') return '🍔';
-            if (category === 'shawarma' || category === 'paratha_rolls') return '🌯';
+            if (category === 'shawarma' || category === 'paratha_roll' || category === 'wraps') return '🌯';
             if (category === 'fries') return '🍟';
+            if (category === 'pasta') return '🍝';
+            if (category === 'sandwich') return '🥪';
+            if (category === 'wings_nuggets') return '🍗';
             if (category === 'drinks') return '🥤';
             return '🍽️';
+        }
+
+        function getItemImageFallback(item) {
+            if (item.image) return item.image;
+            const cat = item.category || '';
+            const n = (item.name || '').toLowerCase();
+            if (cat === 'deals') return '/static/items/deal_combo.jpg';
+            if (cat === 'pizza_regular') return '/static/items/pizza_regular.jpg';
+            if (cat === 'pizza_special') return '/static/items/pizza_special.jpg';
+            if (cat === 'burgers') {
+                if (n.includes('zinger') || n.includes('jaddah')) return '/static/items/zinger_burger.jpg';
+                if (n.includes('anda') || n.includes('omelette')) return '/static/items/anda_burger.jpg';
+                return '/static/items/chicken_burger.jpg';
+            }
+            if (cat === 'shawarma') return n.includes('platter') ? '/static/items/platter_shawarma.jpg' : '/static/items/shawarma.jpg';
+            if (cat === 'paratha_roll') return '/static/items/paratha_roll.jpg';
+            if (cat === 'wraps') return '/static/items/wrap.jpg';
+            if (cat === 'pasta') return '/static/items/pasta.jpg';
+            if (cat === 'sandwich') return '/static/items/sandwich.jpg';
+            if (cat === 'fries') return (n.includes('loaded') || n.includes('cheese')) ? '/static/items/loaded_fries.jpg' : '/static/items/fries.jpg';
+            if (cat === 'wings_nuggets') return n.includes('wing') ? '/static/items/hot_wings.jpg' : '/static/items/fried_chicken.jpg';
+            return '/static/items/deal_combo.jpg';
         }
 
         function renderMenuItems() {
@@ -1143,13 +1178,15 @@ def render_pos_html() -> str:
             }
 
             if (filtered.length === 0) {
-                grid.innerHTML = `<div class="col-span-full py-20 text-center text-slate-400 dark:text-slate-500 text-sm font-medium">No items found matching "${currentSearch}".</div>`;
+                grid.innerHTML = `<div class="col-span-full py-16 text-center text-slate-400 dark:text-slate-500 text-sm font-medium">No items found matching "${currentSearch}".</div>`;
                 return;
             }
 
             filtered.forEach(item => {
                 const card = document.createElement('div');
-                card.className = "bg-white dark:bg-darkslate-850 border border-slate-200/80 dark:border-slate-800 hover:border-rose-500/40 dark:hover:border-rose-500/40 rounded-2xl p-4 shadow-sm hover:shadow-md transition-all duration-200 flex flex-col justify-between group hover:-translate-y-0.5";
+                card.className = "bg-white dark:bg-darkslate-850 border border-slate-200/80 dark:border-slate-800 hover:border-rose-500/50 dark:hover:border-rose-500/50 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all duration-150 flex flex-col justify-between group hover:-translate-y-0.5 cursor-pointer";
+                card.title = item.name;
+                card.onclick = () => addToCart(item.id, item.name, item.price);
 
                 let title = item.name;
                 let subtext = "";
@@ -1160,24 +1197,30 @@ def render_pos_html() -> str:
                     subtext = item.name.substring(firstParen + 1, lastParen).trim();
                 }
 
+                const imgUrl = getItemImageFallback(item);
                 const icon = getItemIcon(item.category);
+                const isShortVariant = subtext && subtext.length <= 16;
 
                 card.innerHTML = `
                     <div>
-                        <div class="flex items-start justify-between gap-1.5 mb-1.5">
-                            <div class="flex items-center space-x-2">
-                                <span class="text-lg p-1.5 bg-slate-50 dark:bg-darkslate-950 rounded-xl border border-slate-200/60 dark:border-slate-800">${icon}</span>
-                                <h4 class="text-xs font-bold text-slate-900 dark:text-slate-100 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors leading-snug">${title}</h4>
-                            </div>
+                        <div class="relative h-20 w-full bg-slate-100 dark:bg-darkslate-950 overflow-hidden">
+                            <img src="${imgUrl}" alt="${escapeHtml(title)}" loading="lazy"
+                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                            <div style="display:none;" class="w-full h-full items-center justify-center text-2xl">${icon}</div>
+                            <div class="absolute inset-x-0 bottom-0 h-6 bg-gradient-to-t from-black/55 to-transparent pointer-events-none"></div>
+                            ${isShortVariant ? `<span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-md text-[9px] font-bold uppercase tracking-wide ${subtext.toLowerCase() === 'special' ? 'bg-amber-500 text-slate-950' : 'bg-slate-900/80 text-white backdrop-blur-sm'}">${subtext}</span>` : ''}
                         </div>
-                        ${subtext ? `<p class="text-[11px] text-slate-500 dark:text-slate-400 mb-2 leading-tight">${subtext}</p>` : ''}
-                        <span class="text-[10px] text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800/80 px-2.5 py-0.5 rounded-full font-semibold">${item.category_name || item.category}</span>
+                        <div class="p-2 pb-1">
+                            <h4 class="text-[11px] font-bold text-slate-900 dark:text-slate-100 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors leading-tight line-clamp-1">${title}</h4>
+                            ${(!isShortVariant && subtext) ? `<p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 leading-tight line-clamp-1">${subtext}</p>` : '<p class="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5 leading-tight line-clamp-1">' + (item.category_name || item.category).split('(')[0].trim() + '</p>'}
+                        </div>
                     </div>
-                    <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between">
-                        <span class="text-sm font-black text-emerald-600 dark:text-emerald-400 font-mono-num">Rs. ${item.price}</span>
-                        <button onclick="addToCart('${item.id}', '${escapeHtml(item.name)}', ${item.price})"
-                                class="bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-500 hover:to-rose-600 active:scale-95 text-white font-extrabold text-xs px-3.5 py-1.5 rounded-xl transition-all shadow-sm flex items-center space-x-1">
-                            <span>+ Add</span>
+                    <div class="px-2 pb-2 pt-1.5 mt-1 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-1">
+                        <span class="text-xs font-black text-emerald-600 dark:text-emerald-400 font-mono-num">Rs. ${item.price}</span>
+                        <button type="button" onclick="event.stopPropagation(); addToCart('${item.id}', '${escapeHtml(item.name)}', ${item.price})"
+                                class="bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-500 hover:to-rose-600 active:scale-95 text-white font-bold text-[10px] px-2 py-1 rounded-lg transition-all shadow-sm">
+                            + Add
                         </button>
                     </div>
                 `;

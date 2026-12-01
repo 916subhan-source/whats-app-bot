@@ -194,3 +194,47 @@ MENU = {
         ]
     }
 }
+
+
+def get_item_image_url(item_id: str, item_name: str, category: str) -> str:
+    """Return the local /static/items/*.jpg path best matching a menu item."""
+    iid = (item_id or "").lower()
+    name = (item_name or "").lower()
+
+    if category == "deals":
+        if "wings" in name and "pizza" not in name and "burger" not in name:
+            return "/static/items/hot_wings.jpg"
+        return "/static/items/deal_combo.jpg"
+    if category == "pizza_regular":
+        return "/static/items/pizza_regular.jpg"
+    if category == "pizza_special":
+        return "/static/items/pizza_special.jpg"
+    if category == "burgers":
+        if any(k in iid or k in name for k in ("zinger", "double_decker", "jaddah", "sadah_band")):
+            return "/static/items/zinger_burger.jpg"
+        if any(k in iid or k in name for k in ("anda", "omelette")):
+            return "/static/items/anda_burger.jpg"
+        return "/static/items/chicken_burger.jpg"
+    if category == "shawarma":
+        if "platter" in iid or "platter" in name:
+            return "/static/items/platter_shawarma.jpg"
+        if any(k in iid or k in name for k in ("zinger", "crunchy")):
+            return "/static/items/wrap.jpg"
+        return "/static/items/shawarma.jpg"
+    if category == "paratha_roll":
+        return "/static/items/paratha_roll.jpg"
+    if category == "wraps":
+        return "/static/items/wrap.jpg"
+    if category == "pasta":
+        return "/static/items/pasta.jpg"
+    if category == "sandwich":
+        return "/static/items/sandwich.jpg"
+    if category == "fries":
+        if any(k in iid or k in name for k in ("loaded", "cheese")):
+            return "/static/items/loaded_fries.jpg"
+        return "/static/items/fries.jpg"
+    if category == "wings_nuggets":
+        if "wing" in iid or "wing" in name:
+            return "/static/items/hot_wings.jpg"
+        return "/static/items/fried_chicken.jpg"
+    return "/static/items/deal_combo.jpg"
