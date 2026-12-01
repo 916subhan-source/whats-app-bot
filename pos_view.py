@@ -1144,24 +1144,9 @@ def render_pos_html() -> str:
 
         function getItemImageFallback(item) {
             if (item.image) return item.image;
-            const cat = item.category || '';
-            const n = (item.name || '').toLowerCase();
-            if (cat === 'deals') return '/static/items/deal_combo.jpg';
-            if (cat === 'pizza_regular') return '/static/items/pizza_regular.jpg';
-            if (cat === 'pizza_special') return '/static/items/pizza_special.jpg';
-            if (cat === 'burgers') {
-                if (n.includes('zinger') || n.includes('jaddah')) return '/static/items/zinger_burger.jpg';
-                if (n.includes('anda') || n.includes('omelette')) return '/static/items/anda_burger.jpg';
-                return '/static/items/chicken_burger.jpg';
-            }
-            if (cat === 'shawarma') return n.includes('platter') ? '/static/items/platter_shawarma.jpg' : '/static/items/shawarma.jpg';
-            if (cat === 'paratha_roll') return '/static/items/paratha_roll.jpg';
-            if (cat === 'wraps') return '/static/items/wrap.jpg';
-            if (cat === 'pasta') return '/static/items/pasta.jpg';
-            if (cat === 'sandwich') return '/static/items/sandwich.jpg';
-            if (cat === 'fries') return (n.includes('loaded') || n.includes('cheese')) ? '/static/items/loaded_fries.jpg' : '/static/items/fries.jpg';
-            if (cat === 'wings_nuggets') return n.includes('wing') ? '/static/items/hot_wings.jpg' : '/static/items/fried_chicken.jpg';
-            return '/static/items/deal_combo.jpg';
+            const baseId = (item.id || '').replace(/_(regular|special|small|medium|large)$/i, '');
+            if (baseId) return `/static/items/${baseId}.jpg`;
+            return '/static/items/deal_1.jpg';
         }
 
         function renderMenuItems() {
