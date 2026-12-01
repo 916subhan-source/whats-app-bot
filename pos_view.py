@@ -1183,10 +1183,12 @@ def render_pos_html() -> str:
             }
 
             filtered.forEach(item => {
-                const card = document.createElement('div');
-                card.className = "bg-white dark:bg-darkslate-850 border border-slate-200/80 dark:border-slate-800 hover:border-rose-500/50 dark:hover:border-rose-500/50 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all duration-150 flex flex-col justify-between group hover:-translate-y-0.5 cursor-pointer";
-                card.title = item.name;
-                card.onclick = () => addToCart(item.id, item.name, item.price);
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.dataset.itemId = item.id;
+                card.className = "w-full text-left select-none bg-white dark:bg-darkslate-850 border border-slate-200/80 dark:border-slate-800 hover:border-rose-500/60 dark:hover:border-rose-500/60 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all duration-150 flex flex-col justify-between group hover:-translate-y-0.5 active:scale-[0.96] cursor-pointer focus:outline-none focus:ring-2 focus:ring-rose-500/40";
+                card.title = `Click to add ${item.name} (Rs. ${item.price})`;
+                card.onclick = () => addToCart(item.id, item.name, item.price, card);
 
                 let title = item.name;
                 let subtext = "";
@@ -1200,15 +1202,18 @@ def render_pos_html() -> str:
                 const imgUrl = getItemImageFallback(item);
                 const icon = getItemIcon(item.category);
                 const isShortVariant = subtext && subtext.length <= 16;
+                const inCart = cart.find(c => c.id === item.id);
+                const inCartQty = inCart ? inCart.qty : 0;
 
                 card.innerHTML = `
-                    <div>
+                    <div class="w-full">
                         <div class="relative h-20 w-full bg-slate-100 dark:bg-darkslate-950 overflow-hidden">
                             <img src="${imgUrl}" alt="${escapeHtml(title)}" loading="lazy"
                                  onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
-                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 pointer-events-none">
                             <div style="display:none;" class="w-full h-full items-center justify-center text-2xl">${icon}</div>
                             <div class="absolute inset-x-0 bottom-0 h-6 bg-gradient-to-t from-black/55 to-transparent pointer-events-none"></div>
+                            <span class="card-qty-badge ${inCartQty > 0 ? 'inline-flex' : 'hidden'} items-center gap-0.5 absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-md text-[10px] font-black bg-emerald-500 text-slate-950 shadow">${inCartQty}x</span>
                             ${isShortVariant ? `<span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-md text-[9px] font-bold uppercase tracking-wide ${subtext.toLowerCase() === 'special' ? 'bg-amber-500 text-slate-950' : 'bg-slate-900/80 text-white backdrop-blur-sm'}">${subtext}</span>` : ''}
                         </div>
                         <div class="p-2 pb-1">
@@ -1216,12 +1221,11 @@ def render_pos_html() -> str:
                             ${(!isShortVariant && subtext) ? `<p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 leading-tight line-clamp-1">${subtext}</p>` : '<p class="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5 leading-tight line-clamp-1">' + (item.category_name || item.category).split('(')[0].trim() + '</p>'}
                         </div>
                     </div>
-                    <div class="px-2 pb-2 pt-1.5 mt-1 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-1">
+                    <div class="w-full px-2 pb-2 pt-1.5 mt-1 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-1">
                         <span class="text-xs font-black text-emerald-600 dark:text-emerald-400 font-mono-num">Rs. ${item.price}</span>
-                        <button type="button" onclick="event.stopPropagation(); addToCart('${item.id}', '${escapeHtml(item.name)}', ${item.price})"
-                                class="bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-500 hover:to-rose-600 active:scale-95 text-white font-bold text-[10px] px-2 py-1 rounded-lg transition-all shadow-sm">
+                        <span class="bg-rose-600/10 dark:bg-rose-500/20 group-hover:bg-rose-600 text-rose-600 dark:text-rose-400 group-hover:text-white font-bold text-[10px] px-2 py-0.5 rounded-md transition-colors">
                             + Add
-                        </button>
+                        </span>
                     </div>
                 `;
                 grid.appendChild(card);
@@ -1232,12 +1236,36 @@ def render_pos_html() -> str:
             return str.replace(/'/g, "\\'").replace(/"/g, '&quot;');
         }
 
-        function addToCart(id, name, price) {
+        function syncMenuCardBadges() {
+            const qtyMap = {};
+            cart.forEach(i => { qtyMap[i.id] = i.qty; });
+            document.querySelectorAll('#pos-items-grid [data-item-id]').forEach(card => {
+                const badge = card.querySelector('.card-qty-badge');
+                if (!badge) return;
+                const q = qtyMap[card.dataset.itemId] || 0;
+                if (q > 0) {
+                    badge.textContent = q + 'x';
+                    badge.classList.remove('hidden');
+                    badge.classList.add('inline-flex');
+                    card.classList.add('border-emerald-500/60', 'dark:border-emerald-500/50');
+                } else {
+                    badge.classList.add('hidden');
+                    badge.classList.remove('inline-flex');
+                    card.classList.remove('border-emerald-500/60', 'dark:border-emerald-500/50');
+                }
+            });
+        }
+
+        function addToCart(id, name, price, cardEl) {
             const existing = cart.find(i => i.id === id);
             if (existing) {
                 existing.qty += 1;
             } else {
                 cart.push({ id, name, price, qty: 1 });
+            }
+            if (cardEl) {
+                cardEl.classList.add('ring-2', 'ring-emerald-500');
+                setTimeout(() => cardEl.classList.remove('ring-2', 'ring-emerald-500'), 220);
             }
             renderCart();
         }
@@ -1284,6 +1312,7 @@ def render_pos_html() -> str:
                         Cart is empty.<br>Click any item from the catalog to add!
                     </div>
                 `;
+                syncMenuCardBadges();
                 calculateCartTotal();
                 return;
             }
@@ -1308,6 +1337,7 @@ def render_pos_html() -> str:
                 container.appendChild(row);
             });
 
+            syncMenuCardBadges();
             calculateCartTotal();
         }
 
