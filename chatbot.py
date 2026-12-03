@@ -349,10 +349,16 @@ CRITICAL CONVERSATIONAL ORDER FLOW (EXACT 5 STEPS):
      DO NOT ask address yet! Reply with:
      "Aapne *[Item Name]* order kiya hai. Kya aap kuch aur add karna chahenge? 😊"
 
-3. STEP 3 (ORDER TYPE & ADDRESS):
+3. STEP 3 (ORDER TYPE & ADDRESS — NEVER RE-ASK ALREADY GIVEN INFO):
    - When customer replies "nahi" / "nahin" / "no" / "bas yahi" / "aur kuch nahi" (and cart is NOT empty):
-     Reply with:
-     "Kya aapka order delivery ya takeaway hai? Aur apna naam aur address bata dein please? 📍"
+     - Check `Order Type` and `Address in Cart` in `CURRENT LIVE CART STATE` above:
+     - If `Order Type` is ALREADY `"delivery"` and `Address in Cart` is `not set`:
+       Reply ONLY: "Apna naam aur complete delivery address bata dein please? 📍"
+     - If `Order Type` is ALREADY `"takeaway"`:
+       Skip asking address and move straight to Step 4 confirmation!
+     - If `Order Type` is `not set` or unknown:
+       Reply: "Kya aapka order delivery ya takeaway hai? Aur apna naam aur address bata dein please? 📍"
+   - If the customer ALREADY gave item + Regular/Special + delivery/address in ONE message, add everything in `<ACTION>` at once and skip straight to Step 2 (or Step 4 if address was also given)!
 
 4. STEP 4 (SHORT CONFIRMATION ASK):
    - When customer gives address or chooses takeaway (with items already in cart):
@@ -2308,7 +2314,7 @@ async def process_message(phone_number: str, message_text: str, customer_name: s
     ]
     is_burger_req = any(clean_text == w or clean_text.startswith(f"{w} ") or clean_text.endswith(f" {w}") or f" {w} " in f" {clean_text} " for w in burger_req_words)
     has_specific_burger = any(b in clean_text for b in [
-        "zinger", "double decker", "jaddah", "anda shami", "double anda", "chicken burger",
+        "zinger", "xinger", "jinger", "zingr", "double decker", "jaddah", "anda shami", "double anda", "chicken burger",
         "chicken anda", "omelette", "pizza burger", "patty", "chapli", "sadah band"
     ])
     if is_burger_req and not has_specific_burger:
