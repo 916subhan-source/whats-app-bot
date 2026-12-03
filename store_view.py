@@ -1,0 +1,560 @@
+"""
+Customer-Facing Online Ordering Website for Cherry Peri Fast Food
+Served at GET / — integrates with /api/menu, /api/web/order, POS, Supabase, and WhatsApp Owner Alerts.
+"""
+
+
+def render_store_html() -> str:
+    return r"""<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cherry Peri Fast Food — Order Online | D.I. Khan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        darkslate: { 850: '#151c2c', 900: '#0f172a', 950: '#090d16' }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        .scrollbar-thin::-webkit-scrollbar { height: 5px; width: 5px; }
+        .scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.35); border-radius: 999px; }
+        .cat-pill.active { background: linear-gradient(135deg, #e11d48, #be123c); color: #fff; box-shadow: 0 4px 12px rgba(225,29,72,0.35); }
+    </style>
+</head>
+<body class="bg-slate-50 dark:bg-darkslate-950 text-slate-900 dark:text-slate-100 min-h-screen transition-colors">
+
+    <!-- Sticky Navbar -->
+    <header class="sticky top-0 z-40 bg-white/90 dark:bg-darkslate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+            <a href="/" class="flex items-center gap-2.5 shrink-0">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-rose-600 to-amber-500 flex items-center justify-center text-xl shadow-md">🍕</div>
+                <div>
+                    <div class="font-black text-base sm:text-lg tracking-tight leading-none">Cherry Peri</div>
+                    <div class="text-[11px] font-semibold text-rose-600 dark:text-rose-400">Fast Food • D.I. Khan</div>
+                </div>
+            </a>
+
+            <div class="hidden md:flex flex-1 max-w-md relative">
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">🔍</span>
+                <input id="store-search" type="text" oninput="filterStoreItems()" placeholder="Search Zinger, Deal 4, Pizza, Shawarma..."
+                       class="w-full bg-slate-100 dark:bg-darkslate-850 border border-slate-200 dark:border-slate-700 rounded-2xl pl-9 pr-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/40">
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button id="loc-status-btn" type="button" onclick="openLocationModal()"
+                        class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-darkslate-850 border border-slate-200 dark:border-slate-700 hover:border-rose-500/50 transition">
+                    <span id="loc-badge-icon">📍</span>
+                    <span id="loc-badge-text">Set Location</span>
+                </button>
+                <button type="button" onclick="toggleTheme()" title="Toggle Theme"
+                        class="p-2 rounded-xl bg-slate-100 dark:bg-darkslate-850 border border-slate-200 dark:border-slate-700 text-sm">🌓</button>
+                <button type="button" onclick="openCartDrawer()"
+                        class="relative inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-500 hover:to-rose-600 text-white font-bold text-sm shadow-md active:scale-95 transition">
+                    <span>🛒</span>
+                    <span>Cart</span>
+                    <span id="nav-cart-count" class="px-1.5 py-0.5 text-[11px] font-black bg-amber-400 text-slate-950 rounded-full">0</span>
+                </button>
+            </div>
+        </div>
+        <!-- Mobile search -->
+        <div class="md:hidden px-4 pb-2.5">
+            <div class="relative">
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs">🔍</span>
+                <input id="store-search-mobile" type="text" oninput="syncMobileSearch(this.value)" placeholder="Search menu items..."
+                       class="w-full bg-slate-100 dark:bg-darkslate-850 border border-slate-200 dark:border-slate-700 rounded-xl pl-9 pr-4 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500/40">
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Banner -->
+    <section class="relative overflow-hidden bg-gradient-to-br from-slate-900 via-darkslate-900 to-rose-950 text-white">
+        <div class="max-w-7xl mx-auto px-4 py-8 sm:py-12 grid md:grid-cols-12 gap-6 items-center">
+            <div class="md:col-span-7 space-y-4">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/30 text-rose-200 text-xs font-bold">
+                    <span>🔥 Fresh & Hot</span>
+                    <span>•</span>
+                    <span>⏱️ 30–45 mins Delivery</span>
+                </div>
+                <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight">
+                    Craving <span class="text-amber-400">Crispy Zingers</span>, Loaded Pizzas & Deals?
+                </h1>
+                <p class="text-slate-300 text-sm sm:text-base max-w-xl">
+                    Opposite Stylo Shopping Center, Circular Road, Dera Ismail Khan. Order online in seconds — instant confirmation to our kitchen & WhatsApp!
+                </p>
+                <div class="flex flex-wrap items-center gap-3 pt-1">
+                    <a href="#menu-section" onclick="selectCategory('deals')"
+                       class="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-500 hover:to-rose-600 font-extrabold text-sm shadow-lg shadow-rose-900/40 transition active:scale-95">
+                        🌟 Explore Deals (1–26)
+                    </a>
+                    <a href="#menu-section"
+                       class="px-5 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 font-bold text-sm transition">
+                        🍕 Full Menu
+                    </a>
+                    <button type="button" onclick="openLocationModal()"
+                            class="px-4 py-2.5 rounded-2xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/30 text-emerald-200 font-bold text-xs transition">
+                        📍 Detect My Location
+                    </button>
+                </div>
+            </div>
+            <div class="md:col-span-5 hidden md:grid grid-cols-2 gap-3">
+                <img src="/static/items/deal_1.jpg" alt="Deals" class="rounded-2xl h-32 w-full object-cover shadow-xl border border-white/10">
+                <img src="/static/items/b_zinger.jpg" alt="Zinger" class="rounded-2xl h-32 w-full object-cover shadow-xl border border-white/10 mt-4">
+                <img src="/static/items/pz_sp_med.jpg" alt="Pizza" class="rounded-2xl h-32 w-full object-cover shadow-xl border border-white/10">
+                <img src="/static/items/pr_chicken.jpg" alt="Paratha Roll" class="rounded-2xl h-32 w-full object-cover shadow-xl border border-white/10 mt-4">
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Menu Section -->
+    <main id="menu-section" class="max-w-7xl mx-auto px-4 py-6">
+        <!-- Category Pills -->
+        <div class="sticky top-[65px] md:top-[65px] z-30 bg-slate-50/95 dark:bg-darkslate-950/95 backdrop-blur-md py-3 -mx-4 px-4 border-b border-slate-200/70 dark:border-slate-800/80 mb-5">
+            <div id="store-cat-pills" class="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-thin">
+                <button onclick="selectCategory('all', this)" class="cat-pill active px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition">🌟 All Items</button>
+                <button onclick="selectCategory('deals', this)" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-white dark:bg-darkslate-850 border border-slate-200 dark:border-slate-800 transition">🌟 Deals (1–26)</button>
+                <button onclick="selectCategory('pizza_regular', this)" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-white dark:bg-darkslate-850 border border-slate-200 dark:border-slate-800 transition">🍕 Regular Pizzas</button>
+                <button onclick="selectCategory('pizza_special', this)" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-white dark:bg-darkslate-850 border border-slate-200 dark:border-slate-800 transition">🍕 Special Pizzas</button>
+                <button onclick="selectCategory('burgers', this)" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-white dark:bg-darkslate-850 border border-slate-200 dark:border-slate-800 transition">🍔 Burgers</button>
+                <button onclick="selectCategory('shawarma', this)" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-white dark:bg-darkslate-850 border border-slate-200 dark:border-slate-800 transition">🌯 Shawarma</button>
+                <button onclick="selectCategory('paratha_roll', this)" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-white dark:bg-darkslate-850 border border-slate-200 dark:border-slate-800 transition">🌯 Paratha Rolls</button>
+                <button onclick="selectCategory('wraps', this)" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-white dark:bg-darkslate-850 border border-slate-200 dark:border-slate-800 transition">🌯 Wraps</button>
+                <button onclick="selectCategory('pasta', this)" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-white dark:bg-darkslate-850 border border-slate-200 dark:border-slate-800 transition">🍝 Pasta</button>
+                <button onclick="selectCategory('sandwich', this)" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-white dark:bg-darkslate-850 border border-slate-200 dark:border-slate-800 transition">🥪 Sandwiches</button>
+                <button onclick="selectCategory('fries', this)" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-white dark:bg-darkslate-850 border border-slate-200 dark:border-slate-800 transition">🍟 Fries</button>
+                <button onclick="selectCategory('wings_nuggets', this)" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-white dark:bg-darkslate-850 border border-slate-200 dark:border-slate-800 transition">🍗 Wings & Nuggets</button>
+            </div>
+        </div>
+
+        <!-- Menu Grid -->
+        <div id="store-menu-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
+            <div class="col-span-full py-16 text-center text-slate-400 text-sm">Loading menu...</div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-12 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-darkslate-900 py-6 text-center text-xs text-slate-500 dark:text-slate-400">
+        <p class="font-bold text-slate-700 dark:text-slate-300">Cherry Peri Fast Food — Opposite Stylo Shopping Center, Circular Road, D.I. Khan</p>
+        <p class="mt-1">📞 0332-7247289 • 0341-5531083 • Freshly Prepared & Delivered</p>
+    </footer>
+
+    <!-- Floating Mobile Cart Bar -->
+    <div id="mobile-cart-bar" class="fixed bottom-4 inset-x-4 z-30 hidden sm:hidden">
+        <button type="button" onclick="openCartDrawer()"
+                class="w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-gradient-to-r from-rose-600 to-rose-700 text-white font-bold shadow-2xl">
+            <span class="flex items-center gap-2"><span>🛒</span><span id="mobile-bar-count">0 items</span></span>
+            <span id="mobile-bar-total" class="font-black">Rs. 0 →</span>
+        </button>
+    </div>
+
+    <!-- Live Location Prompt Modal -->
+    <div id="location-modal-backdrop" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-darkslate-850 border border-slate-200 dark:border-slate-700 rounded-3xl shadow-2xl w-full max-w-sm p-6 text-center space-y-4">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center text-3xl">📍</div>
+            <div>
+                <h3 class="text-lg font-black">Enable Live Location?</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                    Allow GPS location so our rider & kitchen receive your exact Google Maps pin for faster delivery.
+                </p>
+            </div>
+            <p id="loc-modal-status" class="text-xs font-semibold text-amber-500 hidden"></p>
+            <div class="flex flex-col gap-2">
+                <button type="button" onclick="detectLiveLocation()"
+                        class="w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 text-white font-extrabold text-sm shadow-lg active:scale-95 transition">
+                    📍 Detect My Live Location
+                </button>
+                <button type="button" onclick="closeLocationModal()"
+                        class="w-full py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-xs">
+                    Skip for Now
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Variant Selection Modal -->
+    <div id="variant-modal-backdrop" onclick="if(event.target===this) closeVariantModal()"
+         class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-darkslate-850 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl w-full max-w-xs overflow-hidden">
+            <div class="flex items-center gap-3 p-3.5 border-b border-slate-100 dark:border-slate-800">
+                <img id="variant-modal-img" src="" alt="" class="w-12 h-12 rounded-xl object-cover shrink-0">
+                <div class="min-w-0 flex-1">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-rose-500">Select Option</div>
+                    <h3 id="variant-modal-title" class="text-sm font-black truncate"></h3>
+                </div>
+                <button type="button" onclick="closeVariantModal()" class="text-slate-400 hover:text-slate-600 text-lg font-bold px-1">✕</button>
+            </div>
+            <div id="variant-modal-options" class="p-3.5 space-y-2"></div>
+        </div>
+    </div>
+
+    <!-- Slide-Out Cart & Checkout Drawer -->
+    <div id="cart-drawer-backdrop" onclick="if(event.target===this) closeCartDrawer()"
+         class="fixed inset-0 z-50 hidden justify-end bg-black/60 backdrop-blur-sm">
+        <div class="w-full max-w-md bg-white dark:bg-darkslate-900 h-full flex flex-col shadow-2xl">
+            <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <h2 class="text-lg font-black flex items-center gap-2">🛒 Your Order</h2>
+                <button type="button" onclick="closeCartDrawer()" class="p-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold">✕</button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-4 space-y-4">
+                <div id="cart-items-list" class="space-y-2.5"></div>
+
+                <!-- Checkout Form -->
+                <div id="checkout-form" class="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-3">
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" id="btn-type-delivery" onclick="setOrderType('delivery')"
+                                class="py-2 rounded-xl text-xs font-extrabold border-2 border-rose-600 bg-rose-600/10 text-rose-600 dark:text-rose-400">
+                            🛵 Delivery
+                        </button>
+                        <button type="button" id="btn-type-takeaway" onclick="setOrderType('takeaway')"
+                                class="py-2 rounded-xl text-xs font-extrabold border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">
+                            🛍️ Takeaway
+                        </button>
+                    </div>
+
+                    <input id="cust-name" type="text" placeholder="Your Full Name *"
+                           class="w-full bg-slate-100 dark:bg-darkslate-850 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/40">
+                    <input id="cust-phone" type="tel" placeholder="WhatsApp / Phone (e.g. 0332-1234567) *"
+                           class="w-full bg-slate-100 dark:bg-darkslate-850 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/40">
+
+                    <div id="address-block" class="space-y-2">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="font-bold text-slate-600 dark:text-slate-300">Delivery Address</span>
+                            <button type="button" onclick="detectLiveLocation()" class="text-emerald-600 dark:text-emerald-400 font-bold hover:underline">
+                                📍 Use Live GPS
+                            </button>
+                        </div>
+                        <div id="checkout-loc-pill" class="hidden text-[11px] px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 font-semibold"></div>
+                        <input id="cust-address" type="text" placeholder="House / Street / Mohalla (e.g. Muryali Mod) *"
+                               class="w-full bg-slate-100 dark:bg-darkslate-850 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/40">
+                    </div>
+
+                    <input id="cust-notes" type="text" placeholder="Special Notes (e.g. extra spicy, kam sauce)"
+                           class="w-full bg-slate-100 dark:bg-darkslate-850 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500/40">
+                </div>
+
+                <!-- Order Success Box -->
+                <div id="order-success-box" class="hidden rounded-2xl bg-emerald-500/10 border border-emerald-500/30 p-4 space-y-2">
+                    <div class="text-emerald-600 dark:text-emerald-400 font-black text-base">✅ Order Confirmed!</div>
+                    <p class="text-xs text-slate-600 dark:text-slate-300">Your order has been sent to our kitchen & WhatsApp!</p>
+                    <pre id="order-receipt-pre" class="text-[11px] whitespace-pre-wrap font-sans bg-white dark:bg-darkslate-950 p-3 rounded-xl border border-slate-200 dark:border-slate-800"></pre>
+                </div>
+            </div>
+
+            <div class="p-4 border-t border-slate-200 dark:border-slate-800 space-y-3 bg-slate-50 dark:bg-darkslate-950">
+                <div class="flex items-center justify-between text-sm font-black">
+                    <span>Total (Free Delivery)</span>
+                    <span id="cart-total-display" class="text-lg text-emerald-600 dark:text-emerald-400">Rs. 0</span>
+                </div>
+                <button id="place-order-btn" type="button" onclick="placeWebOrder()"
+                        class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-500 hover:to-rose-600 text-white font-black text-sm shadow-lg active:scale-95 transition">
+                    🚀 Place Order Now
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let allItems = [];
+        let cart = [];
+        let currentCategory = 'all';
+        let currentSearch = '';
+        let orderType = 'delivery';
+        let detectedLocationUrl = '';
+
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+        }
+
+        function openLocationModal() {
+            const m = document.getElementById('location-modal-backdrop');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeLocationModal() {
+            const m = document.getElementById('location-modal-backdrop');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+            sessionStorage.setItem('loc_prompted', '1');
+        }
+
+        function detectLiveLocation() {
+            const statusEl = document.getElementById('loc-modal-status');
+            if (!navigator.geolocation) {
+                if (statusEl) {
+                    statusEl.innerText = 'GPS not supported on this browser.';
+                    statusEl.classList.remove('hidden');
+                }
+                return;
+            }
+            if (statusEl) {
+                statusEl.innerText = 'Detecting your GPS location...';
+                statusEl.classList.remove('hidden');
+            }
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    const lat = pos.coords.latitude.toFixed(6);
+                    const lng = pos.coords.longitude.toFixed(6);
+                    detectedLocationUrl = `https://maps.google.com/?q=${lat},${lng}`;
+                    document.getElementById('loc-badge-icon').innerText = '✅';
+                    document.getElementById('loc-badge-text').innerText = 'Location Ready';
+                    const pill = document.getElementById('checkout-loc-pill');
+                    pill.innerHTML = `📍 Live GPS attached: <a href="${detectedLocationUrl}" target="_blank" class="underline">${lat}, ${lng}</a>`;
+                    pill.classList.remove('hidden');
+                    closeLocationModal();
+                },
+                (err) => {
+                    if (statusEl) {
+                        statusEl.innerText = 'Location permission denied. You can enter your address manually.';
+                        statusEl.classList.remove('hidden');
+                    }
+                },
+                { enableHighAccuracy: true, timeout: 10000 }
+            );
+        }
+
+        async function loadMenu() {
+            const res = await fetch('/api/menu');
+            const data = await res.json();
+            allItems = data.items || [];
+            renderGrid();
+        }
+
+        function selectCategory(cat, btn) {
+            currentCategory = cat;
+            document.querySelectorAll('#store-cat-pills .cat-pill').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            renderGrid();
+        }
+
+        function syncMobileSearch(val) {
+            document.getElementById('store-search').value = val;
+            filterStoreItems();
+        }
+
+        function filterStoreItems() {
+            currentSearch = (document.getElementById('store-search').value || '').toLowerCase().trim();
+            renderGrid();
+        }
+
+        function renderGrid() {
+            const grid = document.getElementById('store-menu-grid');
+            let list = allItems;
+            if (currentCategory !== 'all') list = list.filter(i => i.category === currentCategory);
+            if (currentSearch) list = list.filter(i => i.name.toLowerCase().includes(currentSearch));
+
+            if (!list.length) {
+                grid.innerHTML = `<div class="col-span-full py-16 text-center text-slate-400 text-sm">No items found.</div>`;
+                return;
+            }
+
+            grid.innerHTML = '';
+            list.forEach(item => {
+                const hasVar = item.prices && Object.keys(item.prices).length > 0;
+                let title = item.name, desc = '';
+                if (item.name.includes('(') && item.name.includes(')')) {
+                    const a = item.name.indexOf('('), b = item.name.lastIndexOf(')');
+                    title = item.name.substring(0, a).trim();
+                    desc = item.name.substring(a + 1, b).trim();
+                }
+                let priceText = `Rs. ${item.price}`;
+                if (hasVar) {
+                    const vals = Object.values(item.prices);
+                    const mn = Math.min(...vals), mx = Math.max(...vals);
+                    priceText = mn === mx ? `Rs. ${mn}` : `Rs. ${mn}–${mx}`;
+                }
+
+                const card = document.createElement('div');
+                card.className = "bg-white dark:bg-darkslate-850 border border-slate-200/80 dark:border-slate-800 hover:border-rose-500/50 rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all flex flex-col justify-between cursor-pointer group";
+                card.onclick = () => hasVar ? openVariantModal(item) : addToCart(item.id, item.name, item.price);
+                card.innerHTML = `
+                    <div>
+                        <div class="relative h-32 sm:h-36 bg-slate-100 dark:bg-darkslate-900 overflow-hidden">
+                            <img src="${item.image}" alt="${title}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                            ${hasVar ? `<span class="absolute top-2 right-2 px-2 py-0.5 rounded-lg text-[10px] font-extrabold bg-amber-400 text-slate-950 shadow">Options</span>` : ''}
+                        </div>
+                        <div class="p-3">
+                            <h3 class="text-xs sm:text-sm font-extrabold leading-snug line-clamp-1">${title}</h3>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2 min-h-[28px]">${desc || (item.category_name || '').split('(')[0].trim()}</p>
+                        </div>
+                    </div>
+                    <div class="px-3 pb-3 pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                        <span class="text-sm font-black text-emerald-600 dark:text-emerald-400">${priceText}</span>
+                        <span class="px-2.5 py-1 rounded-xl bg-rose-600 text-white text-[11px] font-bold group-hover:bg-rose-500 transition">${hasVar ? 'Choose' : '+ Add'}</span>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function openVariantModal(item) {
+            const modal = document.getElementById('variant-modal-backdrop');
+            document.getElementById('variant-modal-img').src = item.image;
+            document.getElementById('variant-modal-title').innerText = item.name;
+            const opts = document.getElementById('variant-modal-options');
+            opts.innerHTML = '';
+            Object.entries(item.prices).forEach(([k, p]) => {
+                const label = k.charAt(0).toUpperCase() + k.slice(1);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = "w-full flex items-center justify-between px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-600 hover:text-white font-bold text-sm transition";
+                btn.innerHTML = `<span>${label}</span><span class="font-black">Rs. ${p}</span>`;
+                btn.onclick = () => {
+                    addToCart(`${item.id}_${k}`, `${item.name} (${label})`, p);
+                    closeVariantModal();
+                };
+                opts.appendChild(btn);
+            });
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeVariantModal() {
+            const m = document.getElementById('variant-modal-backdrop');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function addToCart(id, name, price) {
+            const ex = cart.find(i => i.id === id);
+            if (ex) ex.qty += 1;
+            else cart.push({ id, name, price, qty: 1 });
+            renderCart();
+        }
+
+        function updateQty(id, delta) {
+            const ex = cart.find(i => i.id === id);
+            if (!ex) return;
+            ex.qty += delta;
+            if (ex.qty <= 0) cart = cart.filter(i => i.id !== id);
+            renderCart();
+        }
+
+        function renderCart() {
+            const count = cart.reduce((s, i) => s + i.qty, 0);
+            const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+            document.getElementById('nav-cart-count').innerText = count;
+            document.getElementById('cart-total-display').innerText = `Rs. ${total.toLocaleString()}`;
+            document.getElementById('mobile-bar-count').innerText = `${count} item${count === 1 ? '' : 's'}`;
+            document.getElementById('mobile-bar-total').innerText = `Rs. ${total.toLocaleString()} →`;
+            const bar = document.getElementById('mobile-cart-bar');
+            if (count > 0) bar.classList.remove('hidden');
+            else bar.classList.add('hidden');
+
+            const listEl = document.getElementById('cart-items-list');
+            if (!cart.length) {
+                listEl.innerHTML = `<div class="py-10 text-center text-slate-400 text-xs">Your cart is empty. Add items from the menu!</div>`;
+                return;
+            }
+            listEl.innerHTML = '';
+            cart.forEach(it => {
+                const row = document.createElement('div');
+                row.className = "flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-100 dark:bg-darkslate-850 text-xs";
+                row.innerHTML = `
+                    <div class="min-w-0 flex-1">
+                        <div class="font-bold truncate">${it.name}</div>
+                        <div class="text-emerald-600 dark:text-emerald-400 font-bold">Rs. ${it.price * it.qty}</div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="updateQty('${it.id}', -1)" class="w-6 h-6 rounded-lg bg-white dark:bg-slate-800 font-bold">-</button>
+                        <span class="w-4 text-center font-bold">${it.qty}</span>
+                        <button onclick="updateQty('${it.id}', 1)" class="w-6 h-6 rounded-lg bg-white dark:bg-slate-800 font-bold">+</button>
+                    </div>
+                `;
+                listEl.appendChild(row);
+            });
+        }
+
+        function setOrderType(t) {
+            orderType = t;
+            const dBtn = document.getElementById('btn-type-delivery');
+            const tBtn = document.getElementById('btn-type-takeaway');
+            const addrBlock = document.getElementById('address-block');
+            if (t === 'delivery') {
+                dBtn.className = "py-2 rounded-xl text-xs font-extrabold border-2 border-rose-600 bg-rose-600/10 text-rose-600 dark:text-rose-400";
+                tBtn.className = "py-2 rounded-xl text-xs font-extrabold border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300";
+                addrBlock.classList.remove('hidden');
+            } else {
+                tBtn.className = "py-2 rounded-xl text-xs font-extrabold border-2 border-rose-600 bg-rose-600/10 text-rose-600 dark:text-rose-400";
+                dBtn.className = "py-2 rounded-xl text-xs font-extrabold border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300";
+                addrBlock.classList.add('hidden');
+            }
+        }
+
+        function openCartDrawer() {
+            document.getElementById('order-success-box').classList.add('hidden');
+            document.getElementById('checkout-form').classList.remove('hidden');
+            document.getElementById('place-order-btn').classList.remove('hidden');
+            const d = document.getElementById('cart-drawer-backdrop');
+            d.classList.remove('hidden');
+            d.classList.add('flex');
+        }
+
+        function closeCartDrawer() {
+            const d = document.getElementById('cart-drawer-backdrop');
+            d.classList.add('hidden');
+            d.classList.remove('flex');
+        }
+
+        async function placeWebOrder() {
+            if (!cart.length) return alert('Please add at least one item to your cart.');
+            const name = document.getElementById('cust-name').value.trim();
+            const phone = document.getElementById('cust-phone').value.trim();
+            const address = document.getElementById('cust-address').value.trim();
+            const notes = document.getElementById('cust-notes').value.trim();
+
+            if (!name || !phone) return alert('Please enter your Name and Phone number.');
+            if (orderType === 'delivery' && !address && !detectedLocationUrl) {
+                return alert('Please enter your Delivery Address or enable Live GPS Location.');
+            }
+
+            const btn = document.getElementById('place-order-btn');
+            btn.disabled = true;
+            btn.innerText = 'Placing Order...';
+            try {
+                const res = await fetch('/api/web/order', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        customer_name: name,
+                        customer_phone: phone,
+                        order_type: orderType,
+                        address: orderType === 'takeaway' ? 'Takeaway / Self-Pickup (Counter)' : (address || 'Live GPS Location'),
+                        location_url: detectedLocationUrl,
+                        special_notes: notes,
+                        items: cart
+                    })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || 'Order failed');
+                cart = [];
+                renderCart();
+                document.getElementById('checkout-form').classList.add('hidden');
+                document.getElementById('place-order-btn').classList.add('hidden');
+                document.getElementById('order-receipt-pre').innerText = data.slip || `Order ${data.order_id} confirmed!`;
+                document.getElementById('order-success-box').classList.remove('hidden');
+            } catch (e) {
+                alert('Error placing order: ' + e.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerText = '🚀 Place Order Now';
+            }
+        }
+
+        loadMenu();
+        renderCart();
+        if (!sessionStorage.getItem('loc_prompted')) {
+            setTimeout(openLocationModal, 600);
+        }
+    </script>
+</body>
+</html>"""

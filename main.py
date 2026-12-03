@@ -20,6 +20,7 @@ from database import (
     db_create_pos_order, db_update_order_status, db_get_sales_analytics, db_seed_sample_orders
 )
 from pos_view import render_pos_html
+from store_view import render_store_html
 
 ENV_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
 load_dotenv(dotenv_path=ENV_PATH, override=True)
@@ -732,7 +733,79 @@ async def kitchen_orders_dashboard():
 </html>"""
     return html
 
-@app.get("/", summary="Health Check")
+@app.get("/", response_class=HTMLResponse, summary="Cherry Peri Fast Food Online Ordering Website")
+async def store_home():
+    return HTMLResponse(content=render_store_html(), status_code=200)
+
+@app.post("/api/web/order", summary="Place Online Website Order (POS + Supabase + WhatsApp Owner Alert)")
+async def create_web_order(request: Request):
+    import random
+    payload = await request.json()
+    items = payload.get("items") or []
+    if not items:
+        raise HTTPException(status_code=400, detail="Cart is empty")
+
+    cname = (payload.get("customer_name") or "Web Customer").strip()
+    cphone = (payload.get("customer_phone") or "-").strip()
+    order_type = "takeaway" if payload.get("order_type") == "takeaway" else "delivery"
+    addr = (payload.get("address") or ("Takeaway / Self-Pickup (Counter)" if order_type == "takeaway" else "D.I. Khan")).strip()
+    location_url = (payload.get("location_url") or "").strip()
+    special_notes = (payload.get("special_notes") or "").strip()
+
+    lines = []
+    subtotal = 0
+    for it in items:
+        qty = max(1, int(it.get("qty") or 1))
+        price = max(0, int(it.get("price") or 0))
+        subtotal += qty * price
+        lines.append(f"• {qty}x {it.get('name', 'Item')} — Rs. {qty * price}")
+    items_list = "\n".join(lines)
+    total = subtotal
+
+    oid = f"#WEB-{random.randint(1000, 9999)}"
+    full_addr = f"{addr} | GPS: {location_url}" if location_url else addr
+
+    slip = (
+        f"🌐 *NEW WEBSITE ORDER — {oid}*\n"
+        f"────────────────────\n"
+        f"👤 *Customer:* {cname}\n"
+        f"📞 *Phone:* {cphone}\n"
+        f"🏷️ *Type:* {order_type.title()}\n"
+        f"📍 *Address:* {addr}\n"
+    )
+    if location_url:
+        slip += f"🗺️ *Live Location:* {location_url}\n"
+    slip += f"────────────────────\n{items_list}\n────────────────────\n"
+    if special_notes:
+        slip += f"📝 *Notes:* {special_notes}\n"
+    slip += f"💰 *Total:* Rs. {total}\n────────────────────"
+
+    db_save_order({
+        "order_id": oid,
+        "customer_name": cname,
+        "customer_phone": cphone,
+        "address": full_addr,
+        "items_list": items_list,
+        "subtotal": subtotal,
+        "delivery_fee": 0,
+        "total": total,
+        "slip": slip,
+        "status": "pending",
+        "order_type": order_type,
+        "special_notes": special_notes,
+    })
+
+    owner_phones_raw = os.getenv("OWNER_PHONE_NUMBER", "923160998053")
+    owner_numbers = [p.strip() for p in re.split(r"[,;]+", owner_phones_raw) if p.strip()]
+    for owner_num in owner_numbers:
+        try:
+            await send_whatsapp_message(owner_num, slip)
+        except Exception as e:
+            print(f"[WEB ORDER WA WARN] {owner_num}: {e}")
+
+    return {"status": "ok", "order_id": oid, "total": total, "slip": slip}
+
+@app.get("/health", summary="Health Check")
 async def health_check():
     owner = os.getenv("OWNER_PHONE_NUMBER", "923160998053")
     has_owner = bool(owner)
