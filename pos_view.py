@@ -1172,8 +1172,9 @@ def render_pos_html() -> str:
                 card.type = 'button';
                 card.dataset.itemId = item.id;
                 card.className = "w-full text-left select-none bg-white dark:bg-darkslate-850 border border-slate-200/80 dark:border-slate-800 hover:border-rose-500/60 dark:hover:border-rose-500/60 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all duration-150 flex flex-col justify-between group hover:-translate-y-0.5 active:scale-[0.96] cursor-pointer focus:outline-none focus:ring-2 focus:ring-rose-500/40";
-                card.title = `Click to add ${item.name} (Rs. ${item.price})`;
-                card.onclick = () => addToCart(item.id, item.name, item.price, card);
+                const hasVariants = item.prices && typeof item.prices === 'object' && Object.keys(item.prices).length > 0;
+                card.title = hasVariants ? `Click to choose option for ${item.name}` : `Click to add ${item.name} (Rs. ${item.price})`;
+                card.onclick = () => hasVariants ? openVariantModal(item, card) : addToCart(item.id, item.name, item.price, card);
 
                 let title = item.name;
                 let subtext = "";
@@ -1187,8 +1188,23 @@ def render_pos_html() -> str:
                 const imgUrl = getItemImageFallback(item);
                 const icon = getItemIcon(item.category);
                 const isShortVariant = subtext && subtext.length <= 16;
-                const inCart = cart.find(c => c.id === item.id);
-                const inCartQty = inCart ? inCart.qty : 0;
+                const inCartQty = cart
+                    .filter(c => c.id === item.id || c.id.startsWith(item.id + '_'))
+                    .reduce((s, c) => s + c.qty, 0);
+
+                let variantPill = '';
+                let priceText = `Rs. ${item.price}`;
+                if (hasVariants) {
+                    const keys = Object.keys(item.prices);
+                    const vals = Object.values(item.prices);
+                    const minP = Math.min(...vals);
+                    const maxP = Math.max(...vals);
+                    priceText = minP === maxP ? `Rs. ${minP}` : `Rs. ${minP}–${maxP}`;
+                    const labelPill = (keys.includes('regular') && keys.includes('special')) ? 'Reg / Sp' : `${keys.length} Sizes`;
+                    variantPill = `<span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-md text-[9px] font-bold uppercase tracking-wide bg-amber-500 text-slate-950 shadow">${labelPill}</span>`;
+                } else if (isShortVariant) {
+                    variantPill = `<span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-md text-[9px] font-bold uppercase tracking-wide ${subtext.toLowerCase() === 'special' ? 'bg-amber-500 text-slate-950' : 'bg-slate-900/80 text-white backdrop-blur-sm'}">${subtext}</span>`;
+                }
 
                 card.innerHTML = `
                     <div class="w-full">
@@ -1199,7 +1215,7 @@ def render_pos_html() -> str:
                             <div style="display:none;" class="w-full h-full items-center justify-center text-2xl">${icon}</div>
                             <div class="absolute inset-x-0 bottom-0 h-6 bg-gradient-to-t from-black/55 to-transparent pointer-events-none"></div>
                             <span class="card-qty-badge ${inCartQty > 0 ? 'inline-flex' : 'hidden'} items-center gap-0.5 absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-md text-[10px] font-black bg-emerald-500 text-slate-950 shadow">${inCartQty}x</span>
-                            ${isShortVariant ? `<span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-md text-[9px] font-bold uppercase tracking-wide ${subtext.toLowerCase() === 'special' ? 'bg-amber-500 text-slate-950' : 'bg-slate-900/80 text-white backdrop-blur-sm'}">${subtext}</span>` : ''}
+                            ${variantPill}
                         </div>
                         <div class="p-2 pb-1">
                             <h4 class="text-[11px] font-bold text-slate-900 dark:text-slate-100 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors leading-tight line-clamp-1">${title}</h4>
@@ -1207,9 +1223,9 @@ def render_pos_html() -> str:
                         </div>
                     </div>
                     <div class="w-full px-2 pb-2 pt-1.5 mt-1 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-1">
-                        <span class="text-xs font-black text-emerald-600 dark:text-emerald-400 font-mono-num">Rs. ${item.price}</span>
+                        <span class="text-xs font-black text-emerald-600 dark:text-emerald-400 font-mono-num">${priceText}</span>
                         <span class="bg-rose-600/10 dark:bg-rose-500/20 group-hover:bg-rose-600 text-rose-600 dark:text-rose-400 group-hover:text-white font-bold text-[10px] px-2 py-0.5 rounded-md transition-colors">
-                            + Add
+                            ${hasVariants ? 'Choose' : '+ Add'}
                         </span>
                     </div>
                 `;
@@ -1222,12 +1238,13 @@ def render_pos_html() -> str:
         }
 
         function syncMenuCardBadges() {
-            const qtyMap = {};
-            cart.forEach(i => { qtyMap[i.id] = i.qty; });
             document.querySelectorAll('#pos-items-grid [data-item-id]').forEach(card => {
                 const badge = card.querySelector('.card-qty-badge');
                 if (!badge) return;
-                const q = qtyMap[card.dataset.itemId] || 0;
+                const baseId = card.dataset.itemId;
+                const q = cart
+                    .filter(i => i.id === baseId || i.id.startsWith(baseId + '_'))
+                    .reduce((s, i) => s + i.qty, 0);
                 if (q > 0) {
                     badge.textContent = q + 'x';
                     badge.classList.remove('hidden');
@@ -2235,6 +2252,60 @@ ${order.items_list || order.slip || ''}
         function closeReceiptModal() {
             document.getElementById('receipt-modal-backdrop').classList.add('hidden');
         }
+
+        let _activeVariantCard = null;
+        function openVariantModal(item, cardEl) {
+            _activeVariantCard = cardEl || null;
+            const modal = document.getElementById('variant-modal-backdrop');
+            document.getElementById('variant-modal-img').src = getItemImageFallback(item);
+            document.getElementById('variant-modal-title').innerText = item.name;
+            const optsEl = document.getElementById('variant-modal-options');
+            optsEl.innerHTML = '';
+
+            Object.entries(item.prices || {}).forEach(([key, price]) => {
+                const label = key.charAt(0).toUpperCase() + key.slice(1);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                const isSpecial = key.toLowerCase() === 'special';
+                btn.className = `w-full flex items-center justify-between px-4 py-3 rounded-xl border font-bold text-sm transition-all active:scale-[0.98] cursor-pointer ${
+                    isSpecial
+                        ? 'bg-amber-500/10 hover:bg-amber-500 hover:text-slate-950 border-amber-500/40 text-amber-600 dark:text-amber-400'
+                        : 'bg-slate-100 hover:bg-rose-600 hover:text-white dark:bg-slate-800 dark:hover:bg-rose-600 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100'
+                }`;
+                btn.innerHTML = `<span>${label}</span><span class="font-mono-num font-black">Rs. ${price}</span>`;
+                btn.onclick = () => {
+                    addToCart(`${item.id}_${key}`, `${item.name} (${label})`, price, _activeVariantCard);
+                    closeVariantModal();
+                };
+                optsEl.appendChild(btn);
+            });
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeVariantModal() {
+            const modal = document.getElementById('variant-modal-backdrop');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            _activeVariantCard = null;
+        }
     </script>
+
+    <!-- Quick Variant Selection Modal (Regular / Special / Size) -->
+    <div id="variant-modal-backdrop" onclick="if(event.target===this) closeVariantModal()"
+         class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-darkslate-850 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl w-full max-w-xs overflow-hidden">
+            <div class="flex items-center gap-3 p-3.5 border-b border-slate-100 dark:border-slate-800">
+                <img id="variant-modal-img" src="" alt="" class="w-12 h-12 rounded-xl object-cover shrink-0 bg-slate-100 dark:bg-darkslate-950">
+                <div class="min-w-0 flex-1">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-rose-500">Select Option</div>
+                    <h3 id="variant-modal-title" class="text-sm font-black text-slate-900 dark:text-white truncate"></h3>
+                </div>
+                <button type="button" onclick="closeVariantModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg font-bold px-1">✕</button>
+            </div>
+            <div id="variant-modal-options" class="p-3.5 space-y-2"></div>
+        </div>
+    </div>
 </body>
 </html>"""

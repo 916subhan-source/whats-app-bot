@@ -51,8 +51,7 @@ async def startup_event():
     try:
         init_db()
         seed_menu_items(MENU)
-        db_seed_sample_orders()
-        print(f"[STARTUP] Database initialized, seeded, and synced ({'PostgreSQL' if is_postgres() else 'SQLite'})!")
+        print(f"[STARTUP] Database initialized and menu synced ({'PostgreSQL' if is_postgres() else 'SQLite'})!")
     except Exception as e:
         print(f"[STARTUP WARN] DB initialization error: {e}")
 
@@ -576,15 +575,17 @@ async def get_pos_menu():
         for item in cat.get("items", []):
             img_url = get_item_image_url(item["id"], item["name"], cat_key)
             if "prices" in item and isinstance(item["prices"], dict):
-                for sz, pr in item["prices"].items():
-                    flat_items.append({
-                        "id": f"{item['id']}_{sz}",
-                        "name": f"{item['name']} ({sz.title()})",
-                        "price": pr,
-                        "category": cat_key,
-                        "category_name": cat_name,
-                        "image": img_url
-                    })
+                prices_dict = item["prices"]
+                base_price = prices_dict.get("regular") or prices_dict.get("small") or min(prices_dict.values())
+                flat_items.append({
+                    "id": item["id"],
+                    "name": item["name"],
+                    "price": base_price,
+                    "prices": prices_dict,
+                    "category": cat_key,
+                    "category_name": cat_name,
+                    "image": img_url
+                })
             else:
                 flat_items.append({
                     "id": item["id"],
