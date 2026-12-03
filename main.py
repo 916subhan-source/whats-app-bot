@@ -36,9 +36,20 @@ EVOLUTION_API_URL = os.getenv("EVOLUTION_API_URL", "").rstrip("/")
 EVOLUTION_API_KEY = os.getenv("EVOLUTION_API_KEY", "")
 EVOLUTION_INSTANCE_NAME = os.getenv("EVOLUTION_INSTANCE_NAME", "cherri perri")
 
-# In-memory tracking for staff manual override & bot dispatched IDs
+# In-memory tracking for staff manual override, bot dispatched IDs, and incoming webhook dedup
 bot_dispatched_ids = set()
 staff_silenced_until = {} # phone -> datetime timestamp
+processed_msg_ids = {} # msg_id -> True (bounded)
+
+def _is_duplicate_msg(msg_id: Optional[str]) -> bool:
+    if not msg_id:
+        return False
+    if msg_id in processed_msg_ids:
+        return True
+    if len(processed_msg_ids) >= 1000:
+        processed_msg_ids.clear()
+    processed_msg_ids[msg_id] = True
+    return False
 
 app = FastAPI(
     title="🍕 Cherry Peri WhatsApp Food Delivery Bot — FastAPI",
@@ -402,6 +413,9 @@ async def handle_incoming_messages(data: dict):
                 from_number = remote_jid.split("@")[0]
 
             msg_id = key.get("id")
+            if _is_duplicate_msg(msg_id):
+                print(f"[DEDUP] Ignoring duplicate Evolution msg_id={msg_id}")
+                return
             customer_name = evo_data.get("pushName", "Customer")
 
             # Extract text or voice note from Evolution message object
@@ -486,6 +500,9 @@ async def handle_incoming_messages(data: dict):
 
         for message in messages:
             msg_id = message.get("id")
+            if _is_duplicate_msg(msg_id):
+                print(f"[DEDUP] Ignoring duplicate Meta msg_id={msg_id}")
+                continue
             from_number = message.get("from")
             msg_type = message.get("type")
 
