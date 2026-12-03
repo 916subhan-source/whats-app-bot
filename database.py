@@ -8,13 +8,16 @@ import os
 import json
 import sqlite3
 import tempfile
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Optional, List, Dict, Any
+import httpx
 
 # ─────────────────────────────────────────────
 # 🔌 Database Configuration
 # ─────────────────────────────────────────────
 POSTGRES_URL = os.getenv("DATABASE_URL") or os.getenv("POSTGRES_URL") or os.getenv("POSTGRESQL_URL")
+SUPABASE_URL = (os.getenv("SUPABASE_URL") or "").rstrip("/")
+SUPABASE_KEY = os.getenv("SUPABASE_KEY") or os.getenv("SUPABASE_ANON_KEY") or ""
 
 # Fallback SQLite path
 if os.getenv("VERCEL"):
@@ -22,8 +25,25 @@ if os.getenv("VERCEL"):
 else:
     SQLITE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cherry_peri.db")
 
+def is_supabase() -> bool:
+    return bool(SUPABASE_URL and SUPABASE_KEY)
+
 def is_postgres() -> bool:
     return bool(POSTGRES_URL and ("postgres://" in POSTGRES_URL or "postgresql://" in POSTGRES_URL))
+
+def _sb_request(method: str, path: str, json_data=None, extra_headers: Optional[dict] = None):
+    url = f"{SUPABASE_URL}/rest/v1/{path.lstrip('/')}"
+    headers = {
+        "apikey": SUPABASE_KEY,
+        "Authorization": f"Bearer {SUPABASE_KEY}",
+        "Content-Type": "application/json",
+    }
+    if extra_headers:
+        headers.update(extra_headers)
+    with httpx.Client(timeout=8.0) as client:
+        resp = client.request(method, url, json=json_data, headers=headers)
+        resp.raise_for_status()
+        return resp.json() if resp.content else None
 
 def get_pg_connection():
     import psycopg2
@@ -267,6 +287,30 @@ def db_save_order(order_data: dict):
     conn.commit()
     conn.close()
 
+    if is_supabase():
+        try:
+            _sb_request(
+                "POST",
+                "orders",
+                json_data={
+                    "id": oid,
+                    "customer_name": cname,
+                    "customer_phone": cphone,
+                    "address": addr,
+                    "items_list": items_list,
+                    "subtotal": subtotal,
+                    "delivery_fee": delivery_fee,
+                    "total": total,
+                    "slip": slip,
+                    "status": status,
+                    "order_type": order_type,
+                    "special_notes": special_notes,
+                },
+                extra_headers={"Prefer": "resolution=merge-duplicates"},
+            )
+        except Exception as e:
+            print(f"[DB WARN] Supabase order save error: {e}")
+
     # PostgreSQL
     if is_postgres():
         try:
@@ -357,6 +401,13 @@ def db_update_order_status(order_id: str, new_status: str) -> bool:
     conn.commit()
     conn.close()
 
+    if is_supabase():
+        try:
+            _sb_request("PATCH", f"orders?id=eq.{oid}", json_data={"status": new_status})
+            return True
+        except Exception as e:
+            print(f"[DB WARN] Supabase status update error: {e}")
+
     if is_postgres():
         try:
             pg_conn = get_pg_connection()
@@ -370,8 +421,113 @@ def db_update_order_status(order_id: str, new_status: str) -> bool:
 
     return affected > 0
 
+def _compute_analytics_from_orders(orders: List[Dict[str, Any]]) -> dict:
+    import re
+    now = datetime.utcnow()
+    today_str = now.strftime("%Y-%m-%d")
+    yest_str = (now - timedelta(days=1)).strftime("%Y-%m-%d")
+    month_str = now.strftime("%Y-%m")
+    last_month_str = (now.replace(day=1) - timedelta(days=1)).strftime("%Y-%m")
+    week_ago = now - timedelta(days=7)
+    two_weeks_ago = now - timedelta(days=14)
+    thirty_days_ago = now - timedelta(days=30)
+
+    active = [o for o in orders if o.get("status") != "cancelled"]
+    tot_orders = len(active)
+    tot_revenue = sum(int(o.get("total") or 0) for o in active)
+    avg_order = int(tot_revenue / tot_orders) if tot_orders else 0
+
+    today_orders = today_revenue = yest_orders = yest_revenue = 0
+    month_orders = month_revenue = last_month_orders = last_month_revenue = 0
+    week_orders = week_revenue = last_week_orders = last_week_revenue = 0
+    daily_map, weekly_map, hourly_map, channel_stats, status_counts, item_counts = {}, {}, {}, {}, {}, {}
+
+    for o in orders:
+        st = o.get("status") or "pending"
+        status_counts[st] = status_counts.get(st, 0) + 1
+        if st == "cancelled":
+            continue
+        tot = int(o.get("total") or 0)
+        raw_dt = str(o.get("created_at") or "").replace("T", " ").split(".")[0].split("+")[0]
+        try:
+            dt = datetime.strptime(raw_dt[:19], "%Y-%m-%d %H:%M:%S")
+        except Exception:
+            dt = now
+        d_str = dt.strftime("%Y-%m-%d")
+        m_str = dt.strftime("%Y-%m")
+        if d_str == today_str:
+            today_orders += 1
+            today_revenue += tot
+            hr = dt.strftime("%H")
+            hourly_map.setdefault(hr, {"hour": hr, "orders": 0, "revenue": 0})
+            hourly_map[hr]["orders"] += 1
+            hourly_map[hr]["revenue"] += tot
+        elif d_str == yest_str:
+            yest_orders += 1
+            yest_revenue += tot
+        if m_str == month_str:
+            month_orders += 1
+            month_revenue += tot
+        elif m_str == last_month_str:
+            last_month_orders += 1
+            last_month_revenue += tot
+        if dt >= week_ago:
+            week_orders += 1
+            week_revenue += tot
+        elif dt >= two_weeks_ago:
+            last_week_orders += 1
+            last_week_revenue += tot
+        if dt >= thirty_days_ago:
+            daily_map.setdefault(d_str, {"date": d_str, "orders": 0, "revenue": 0})
+            daily_map[d_str]["orders"] += 1
+            daily_map[d_str]["revenue"] += tot
+            w_str = dt.strftime("%Y-W%W")
+            weekly_map.setdefault(w_str, {"week": w_str, "orders": 0, "revenue": 0})
+            weekly_map[w_str]["orders"] += 1
+            weekly_map[w_str]["revenue"] += tot
+        ch = o.get("order_type") or "delivery"
+        channel_stats.setdefault(ch, {"orders": 0, "revenue": 0})
+        channel_stats[ch]["orders"] += 1
+        channel_stats[ch]["revenue"] += tot
+        for m in re.finditer(r"(?:\u2022|\*|-)\s*(\d+)x\s*([^\n\u2014\u2013\-]+)", o.get("items_list") or ""):
+            qty = int(m.group(1))
+            iname = m.group(2).strip().replace("*", "")
+            item_counts[iname] = item_counts.get(iname, 0) + qty
+
+    return {
+        "today_revenue": int(today_revenue),
+        "today_orders": int(today_orders),
+        "yesterday_revenue": int(yest_revenue),
+        "yesterday_orders": int(yest_orders),
+        "month_revenue": int(month_revenue),
+        "month_orders": int(month_orders),
+        "last_month_revenue": int(last_month_revenue),
+        "last_month_orders": int(last_month_orders),
+        "week_revenue": int(week_revenue),
+        "week_orders": int(week_orders),
+        "last_week_revenue": int(last_week_revenue),
+        "last_week_orders": int(last_week_orders),
+        "total_revenue": int(tot_revenue),
+        "total_orders": int(tot_orders),
+        "avg_order_value": avg_order,
+        "daily_breakdown": sorted(daily_map.values(), key=lambda x: x["date"]),
+        "weekly_breakdown": sorted(weekly_map.values(), key=lambda x: x["week"]),
+        "hourly_breakdown": sorted(hourly_map.values(), key=lambda x: x["hour"]),
+        "status_counts": status_counts,
+        "channel_stats": channel_stats,
+        "top_items": sorted([{"name": k, "count": v} for k, v in item_counts.items()], key=lambda x: x["count"], reverse=True)[:10],
+        "recent_orders": orders[:20],
+    }
+
 def db_get_sales_analytics() -> dict:
     """Calculates daily, monthly, and overall sales metrics with trend comparison data."""
+    if is_supabase():
+        try:
+            rows = _sb_request("GET", "orders?select=*&order=created_at.desc&limit=1000") or []
+            return _compute_analytics_from_orders(rows)
+        except Exception as e:
+            print(f"[DB WARN] Supabase analytics fallback to SQLite: {e}")
+
     init_db()
     conn = get_sqlite_connection()
     cur = conn.cursor()
