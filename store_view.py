@@ -334,38 +334,59 @@ def render_store_html() -> str:
             sessionStorage.setItem('loc_prompted', '1');
         }
 
-        function detectLiveLocation() {
+        function setLocStatus(msg, isError) {
             const statusEl = document.getElementById('loc-modal-status');
-            if (!navigator.geolocation) {
-                if (statusEl) {
-                    statusEl.innerText = 'GPS not supported on this browser.';
-                    statusEl.classList.remove('hidden');
-                }
-                return;
-            }
             if (statusEl) {
-                statusEl.innerText = 'Detecting your GPS location...';
+                statusEl.innerText = msg;
+                statusEl.className = `text-xs font-semibold ${isError ? 'text-rose-500' : 'text-amber-500'}`;
                 statusEl.classList.remove('hidden');
             }
+            const pill = document.getElementById('checkout-loc-pill');
+            if (pill && msg) {
+                pill.innerText = msg;
+                pill.classList.remove('hidden');
+            }
+        }
+
+        function onGeoSuccess(pos) {
+            const lat = pos.coords.latitude.toFixed(6);
+            const lng = pos.coords.longitude.toFixed(6);
+            detectedLocationUrl = `https://maps.google.com/?q=${lat},${lng}`;
+            try { localStorage.setItem('cherry_peri_gps', detectedLocationUrl); } catch (e) {}
+            document.getElementById('loc-badge-icon').innerText = '✅';
+            document.getElementById('loc-badge-text').innerText = 'GPS Pinned';
+            const pill = document.getElementById('checkout-loc-pill');
+            pill.innerHTML = `📍 Live GPS attached: <a href="${detectedLocationUrl}" target="_blank" class="underline">${lat}, ${lng}</a>`;
+            pill.classList.remove('hidden');
+            closeLocationModal();
+        }
+
+        function detectLiveLocation() {
+            if (!navigator.geolocation) {
+                setLocStatus('GPS not supported on this browser.', true);
+                return;
+            }
+            setLocStatus('Detecting your GPS location...', false);
             navigator.geolocation.getCurrentPosition(
-                (pos) => {
-                    const lat = pos.coords.latitude.toFixed(6);
-                    const lng = pos.coords.longitude.toFixed(6);
-                    detectedLocationUrl = `https://maps.google.com/?q=${lat},${lng}`;
-                    document.getElementById('loc-badge-icon').innerText = '✅';
-                    document.getElementById('loc-badge-text').innerText = 'GPS Pinned';
-                    const pill = document.getElementById('checkout-loc-pill');
-                    pill.innerHTML = `📍 Live GPS attached: <a href="${detectedLocationUrl}" target="_blank" class="underline">${lat}, ${lng}</a>`;
-                    pill.classList.remove('hidden');
-                    closeLocationModal();
-                },
-                () => {
-                    if (statusEl) {
-                        statusEl.innerText = 'Location permission denied. You can enter your address manually.';
-                        statusEl.classList.remove('hidden');
+                onGeoSuccess,
+                (err) => {
+                    if (err && err.code === 1) {
+                        setLocStatus('Location permission denied. Please allow location in browser or enter address.', true);
+                        return;
                     }
+                    // Fallback for desktop/Wi-Fi browsers where highAccuracy times out
+                    navigator.geolocation.getCurrentPosition(
+                        onGeoSuccess,
+                        (err2) => {
+                            const msg = (err2 && err2.code === 1)
+                                ? 'Location permission denied. Enter address manually.'
+                                : 'Could not detect GPS automatically. Please enter your address manually.';
+                            setLocStatus(msg, true);
+                        },
+                        { enableHighAccuracy: false, timeout: 10000, maximumAge: 120000 }
+                    );
                 },
-                { enableHighAccuracy: true, timeout: 10000 }
+                { enableHighAccuracy: true, timeout: 7000, maximumAge: 30000 }
             );
         }
 
