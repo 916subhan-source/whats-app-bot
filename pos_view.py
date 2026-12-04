@@ -69,11 +69,21 @@ def render_pos_html() -> str:
         }
         html.dark body {
             background-color: #080d1a;
+            background-image: radial-gradient(at 0% 0%, rgba(225, 29, 72, 0.08) 0px, transparent 50%),
+                              radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.06) 0px, transparent 45%);
             color: #f1f5f9;
         }
         html:not(.dark) body {
             background-color: #f8fafc;
+            background-image: radial-gradient(at 0% 0%, rgba(225, 29, 72, 0.04) 0px, transparent 50%),
+                              radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.04) 0px, transparent 45%);
             color: #0f172a;
+        }
+        .cat-pill.active {
+            background: linear-gradient(135deg, #e11d48, #be123c) !important;
+            color: #ffffff !important;
+            box-shadow: 0 4px 14px rgba(225, 29, 72, 0.35);
+            border-color: transparent !important;
         }
         .font-mono-num {
             font-family: 'JetBrains Mono', monospace;
