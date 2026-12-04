@@ -348,17 +348,31 @@ def render_store_html() -> str:
             }
         }
 
+        let _geoWatchId = null;
+
+        function startLiveLocationWatch() {
+            if (!navigator.geolocation || _geoWatchId !== null) return;
+            try {
+                _geoWatchId = navigator.geolocation.watchPosition(
+                    onGeoSuccess,
+                    () => {},
+                    { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 }
+                );
+            } catch (e) {}
+        }
+
         function onGeoSuccess(pos) {
             const lat = pos.coords.latitude.toFixed(6);
             const lng = pos.coords.longitude.toFixed(6);
             detectedLocationUrl = `https://maps.google.com/?q=${lat},${lng}`;
             try { localStorage.setItem('cherry_peri_gps', detectedLocationUrl); } catch (e) {}
             document.getElementById('loc-badge-icon').innerText = '✅';
-            document.getElementById('loc-badge-text').innerText = 'GPS Pinned';
+            document.getElementById('loc-badge-text').innerText = 'Live GPS';
             const pill = document.getElementById('checkout-loc-pill');
-            pill.innerHTML = `📍 Live GPS attached: <a href="${detectedLocationUrl}" target="_blank" class="underline">${lat}, ${lng}</a>`;
+            pill.innerHTML = `📍 Live GPS tracking: <a href="${detectedLocationUrl}" target="_blank" class="underline">${lat}, ${lng}</a>`;
             pill.classList.remove('hidden');
             closeLocationModal();
+            startLiveLocationWatch();
         }
 
         function detectLiveLocation() {
