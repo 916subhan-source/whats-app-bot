@@ -76,11 +76,12 @@ def render_store_html() -> str:
                        class="w-full bg-white dark:bg-charcoal-900 border border-stone-200 dark:border-stone-800 rounded-2xl pl-10 pr-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ember-500/40">
             </div>
 
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1.5 sm:gap-2">
                 <button id="loc-status-btn" type="button" onclick="openLocationModal()"
-                        class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-white dark:bg-charcoal-900 border border-stone-200 dark:border-stone-800 hover:border-emerald-500/60 transition">
+                        class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-2 rounded-xl text-[11px] sm:text-xs font-bold bg-white dark:bg-charcoal-900 border border-stone-200 dark:border-stone-800 hover:border-emerald-500/60 transition">
                     <span id="loc-badge-icon">📍</span>
-                    <span id="loc-badge-text">Live Location</span>
+                    <span id="loc-badge-text" class="hidden sm:inline">Live Location</span>
+                    <span class="sm:hidden">GPS</span>
                 </button>
                 <button type="button" onclick="toggleTheme()" title="Toggle Light/Dark"
                         class="p-2 rounded-xl bg-white dark:bg-charcoal-900 border border-stone-200 dark:border-stone-800 text-sm hover:border-stone-400 transition">🌓</button>
@@ -161,9 +162,9 @@ def render_store_html() -> str:
     </section>
 
     <!-- Main Menu Section -->
-    <main id="menu-section" class="max-w-7xl mx-auto px-4 py-7">
+    <main id="menu-section" class="max-w-7xl mx-auto px-3 sm:px-4 py-5 sm:py-7">
         <!-- Sticky Category Pills -->
-        <div class="sticky top-[65px] z-30 bg-cream-50/95 dark:bg-charcoal-950/95 backdrop-blur-xl py-3 -mx-4 px-4 border-b border-stone-200/80 dark:border-stone-800/80 mb-6">
+        <div class="sticky top-[106px] md:top-[65px] z-30 bg-cream-50/95 dark:bg-charcoal-950/95 backdrop-blur-xl py-2.5 sm:py-3 -mx-3 sm:-mx-4 px-3 sm:px-4 border-b border-stone-200/80 dark:border-stone-800/80 mb-5">
             <div id="store-cat-pills" class="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-thin">
                 <button onclick="selectCategory('all', this)" class="cat-pill active px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap border border-stone-200 dark:border-stone-800 transition">🌟 All Items</button>
                 <button onclick="selectCategory('deals', this)" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-white dark:bg-charcoal-900 border border-stone-200 dark:border-stone-800 transition">🌟 Deals (1–26)</button>
@@ -187,7 +188,7 @@ def render_store_html() -> str:
     </main>
 
     <!-- Footer -->
-    <footer class="mt-14 border-t border-stone-200 dark:border-stone-800 bg-white dark:bg-charcoal-900 py-8 text-center text-xs text-stone-500 dark:text-stone-400">
+    <footer class="mt-14 border-t border-stone-200 dark:border-stone-800 bg-white dark:bg-charcoal-900 pt-8 pb-24 sm:pb-8 text-center text-xs text-stone-500 dark:text-stone-400">
         <p class="font-display font-extrabold text-sm text-stone-800 dark:text-stone-200">CHERRY PERI FAST FOOD</p>
         <p class="mt-1">Opposite Stylo Shopping Center, Circular Road, Dera Ismail Khan</p>
         <p class="mt-1">📞 0332-7247289 • 0341-5531083 • Freshly Prepared & Delivered</p>
@@ -202,9 +203,9 @@ def render_store_html() -> str:
         </button>
     </div>
 
-    <!-- Live Location Prompt Modal -->
-    <div id="location-modal-backdrop" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-        <div class="bg-white dark:bg-charcoal-900 border border-stone-200 dark:border-stone-700 rounded-3xl shadow-2xl w-full max-w-sm p-6 text-center space-y-4">
+    <!-- Live Location Prompt Modal (Bottom-sheet on mobile) -->
+    <div id="location-modal-backdrop" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm sm:p-4">
+        <div class="bg-white dark:bg-charcoal-900 border-t sm:border border-stone-200 dark:border-stone-700 rounded-t-3xl sm:rounded-3xl shadow-2xl w-full max-w-sm p-6 pb-8 sm:pb-6 text-center space-y-4">
             <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center text-3xl">📍</div>
             <div>
                 <h3 class="font-display text-lg font-extrabold">Pin Your Live Location?</h3>
@@ -226,10 +227,10 @@ def render_store_html() -> str:
         </div>
     </div>
 
-    <!-- Variant Selection Modal -->
+    <!-- Variant Selection Modal (Bottom-sheet on mobile) -->
     <div id="variant-modal-backdrop" onclick="if(event.target===this) closeVariantModal()"
-         class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
-        <div class="bg-white dark:bg-charcoal-900 border border-stone-200 dark:border-stone-700 rounded-2xl shadow-2xl w-full max-w-xs overflow-hidden">
+         class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/65 backdrop-blur-sm sm:p-4">
+        <div class="bg-white dark:bg-charcoal-900 border-t sm:border border-stone-200 dark:border-stone-700 rounded-t-3xl sm:rounded-2xl shadow-2xl w-full max-w-sm sm:max-w-xs overflow-hidden pb-4 sm:pb-0">
             <div class="flex items-center gap-3 p-3.5 border-b border-stone-100 dark:border-stone-800">
                 <img id="variant-modal-img" src="" alt="" class="w-12 h-12 rounded-xl object-cover shrink-0">
                 <div class="min-w-0 flex-1">
@@ -245,7 +246,7 @@ def render_store_html() -> str:
     <!-- Slide-Out Cart & Checkout Drawer -->
     <div id="cart-drawer-backdrop" onclick="if(event.target===this) closeCartDrawer()"
          class="fixed inset-0 z-50 hidden justify-end bg-black/65 backdrop-blur-sm">
-        <div class="w-full max-w-md bg-white dark:bg-charcoal-900 h-full flex flex-col shadow-2xl border-l border-stone-200 dark:border-stone-800">
+        <div class="w-full max-w-md bg-white dark:bg-charcoal-900 h-[100dvh] flex flex-col shadow-2xl border-l border-stone-200 dark:border-stone-800">
             <div class="p-4 border-b border-stone-200 dark:border-stone-800 flex items-center justify-between">
                 <h2 class="font-display text-lg font-extrabold flex items-center gap-2">🛒 Your Order</h2>
                 <button type="button" onclick="closeCartDrawer()" class="p-1.5 rounded-xl bg-stone-100 dark:bg-charcoal-800 text-sm font-bold">✕</button>
