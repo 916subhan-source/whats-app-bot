@@ -322,8 +322,15 @@ def render_store_html() -> str:
             document.documentElement.classList.toggle('dark');
         }
 
+        function isMobileDevice() {
+            return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent || '');
+        }
+
         function openLocationModal() {
             const m = document.getElementById('location-modal-backdrop');
+            if (!isMobileDevice()) {
+                setLocStatus('On laptop/PC, live location cannot be detected. Please type your location/address manually.', true);
+            }
             m.classList.remove('hidden');
             m.classList.add('flex');
         }
@@ -377,6 +384,11 @@ def render_store_html() -> str:
         }
 
         function detectLiveLocation() {
+            if (!isMobileDevice()) {
+                detectedLocationUrl = '';
+                setLocStatus('On laptop/PC, live location cannot be detected. Please type your location/address manually.', true);
+                return;
+            }
             if (!navigator.geolocation) {
                 setLocStatus('GPS not supported on this browser.', true);
                 return;
@@ -620,7 +632,7 @@ def render_store_html() -> str:
                         customer_phone: phone,
                         order_type: orderType,
                         address: orderType === 'takeaway' ? 'Takeaway / Self-Pickup (Counter)' : (address || 'Live GPS Location'),
-                        location_url: detectedLocationUrl,
+                        location_url: isMobileDevice() ? detectedLocationUrl : '',
                         special_notes: notes,
                         items: cart
                     })
@@ -644,7 +656,7 @@ def render_store_html() -> str:
 
         loadMenu();
         renderCart();
-        if (!sessionStorage.getItem('loc_prompted')) {
+        if (isMobileDevice() && !sessionStorage.getItem('loc_prompted')) {
             setTimeout(openLocationModal, 600);
         }
     </script>
