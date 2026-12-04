@@ -1,168 +1,215 @@
 """
 Customer-Facing Online Ordering Website for Cherry Peri Fast Food
-Served at GET / — integrates with /api/menu, /api/web/order, POS, Supabase, and WhatsApp Owner Alerts.
+Redesigned with distinctive editorial street-food typography, warm charcoal/saffron/crimson palette,
+live GPS auto-detect modal, 86 per-item photos, variant quick-pick, and WhatsApp/POS/Supabase checkout.
 """
 
 
 def render_store_html() -> str:
     return r"""<!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en" class="dark scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cherry Peri Fast Food — Order Online | D.I. Khan</title>
+    <title>Cherry Peri Fast Food — Order Fresh in D.I. Khan</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
             darkMode: 'class',
             theme: {
                 extend: {
+                    fontFamily: {
+                        display: ['"Syne"', 'sans-serif'],
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+                    },
                     colors: {
-                        darkslate: { 850: '#151c2c', 900: '#0f172a', 950: '#090d16' }
+                        ember: { 50: '#fff1f2', 500: '#f43f5e', 600: '#e11d48', 700: '#be123c' },
+                        charcoal: { 800: '#1c1816', 900: '#14110f', 950: '#0c0a09' },
+                        cream: { 50: '#faf7f2', 100: '#f3ede2' }
                     }
                 }
             }
         };
     </script>
     <style>
+        body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+        .font-display { font-family: 'Syne', sans-serif; }
         .scrollbar-thin::-webkit-scrollbar { height: 5px; width: 5px; }
-        .scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.35); border-radius: 999px; }
-        .cat-pill.active { background: linear-gradient(135deg, #e11d48, #be123c); color: #fff; box-shadow: 0 4px 12px rgba(225,29,72,0.35); }
+        .scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(168,162,158,0.35); border-radius: 999px; }
+        .cat-pill.active {
+            background: linear-gradient(135deg, #e11d48, #be123c);
+            color: #fff;
+            border-color: transparent;
+            box-shadow: 0 6px 18px rgba(225,29,72,0.35);
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-up { animation: fadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
     </style>
 </head>
-<body class="bg-slate-50 dark:bg-darkslate-950 text-slate-900 dark:text-slate-100 min-h-screen transition-colors">
+<body class="bg-cream-50 dark:bg-charcoal-950 text-stone-900 dark:text-stone-100 min-h-screen transition-colors">
+
+    <!-- Top Announcement Strip -->
+    <div class="bg-gradient-to-r from-ember-700 via-ember-600 to-amber-600 text-white text-[11px] sm:text-xs font-bold py-1.5 px-4 text-center tracking-wide">
+        🔥 FREE DELIVERY IN D.I. KHAN • ⏱️ 30–45 MINS • 📍 OPP. STYLO SHOPPING CENTER, CIRCULAR ROAD
+    </div>
 
     <!-- Sticky Navbar -->
-    <header class="sticky top-0 z-40 bg-white/90 dark:bg-darkslate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
+    <header class="sticky top-0 z-40 bg-cream-50/90 dark:bg-charcoal-950/90 backdrop-blur-xl border-b border-stone-200/80 dark:border-stone-800/80">
         <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-            <a href="/" class="flex items-center gap-2.5 shrink-0">
-                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-rose-600 to-amber-500 flex items-center justify-center text-xl shadow-md">🍕</div>
+            <a href="/" class="flex items-center gap-3 shrink-0 group">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-ember-600 to-amber-500 flex items-center justify-center text-xl shadow-lg shadow-ember-600/25 group-hover:scale-105 transition">🍕</div>
                 <div>
-                    <div class="font-black text-base sm:text-lg tracking-tight leading-none">Cherry Peri</div>
-                    <div class="text-[11px] font-semibold text-rose-600 dark:text-rose-400">Fast Food • D.I. Khan</div>
+                    <div class="font-display font-extrabold text-lg tracking-tight leading-none">CHERRY PERI</div>
+                    <div class="text-[10px] font-bold uppercase tracking-[0.18em] text-ember-600 dark:text-amber-400 mt-0.5">Fast Food Kitchen</div>
                 </div>
             </a>
 
             <div class="hidden md:flex flex-1 max-w-md relative">
-                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">🔍</span>
-                <input id="store-search" type="text" oninput="filterStoreItems()" placeholder="Search Zinger, Deal 4, Pizza, Shawarma..."
-                       class="w-full bg-slate-100 dark:bg-darkslate-850 border border-slate-200 dark:border-slate-700 rounded-2xl pl-9 pr-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/40">
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 text-sm">🔍</span>
+                <input id="store-search" type="text" oninput="filterStoreItems()" placeholder="Search Zinger, Deal 4, Malai Boti, Shawarma..."
+                       class="w-full bg-white dark:bg-charcoal-900 border border-stone-200 dark:border-stone-800 rounded-2xl pl-10 pr-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ember-500/40">
             </div>
 
             <div class="flex items-center gap-2">
                 <button id="loc-status-btn" type="button" onclick="openLocationModal()"
-                        class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-darkslate-850 border border-slate-200 dark:border-slate-700 hover:border-rose-500/50 transition">
+                        class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-white dark:bg-charcoal-900 border border-stone-200 dark:border-stone-800 hover:border-emerald-500/60 transition">
                     <span id="loc-badge-icon">📍</span>
-                    <span id="loc-badge-text">Set Location</span>
+                    <span id="loc-badge-text">Live Location</span>
                 </button>
-                <button type="button" onclick="toggleTheme()" title="Toggle Theme"
-                        class="p-2 rounded-xl bg-slate-100 dark:bg-darkslate-850 border border-slate-200 dark:border-slate-700 text-sm">🌓</button>
+                <button type="button" onclick="toggleTheme()" title="Toggle Light/Dark"
+                        class="p-2 rounded-xl bg-white dark:bg-charcoal-900 border border-stone-200 dark:border-stone-800 text-sm hover:border-stone-400 transition">🌓</button>
                 <button type="button" onclick="openCartDrawer()"
-                        class="relative inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-500 hover:to-rose-600 text-white font-bold text-sm shadow-md active:scale-95 transition">
+                        class="relative inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-gradient-to-r from-ember-600 to-ember-700 hover:from-ember-500 hover:to-ember-600 text-white font-extrabold text-sm shadow-lg shadow-ember-600/25 active:scale-95 transition">
                     <span>🛒</span>
-                    <span>Cart</span>
-                    <span id="nav-cart-count" class="px-1.5 py-0.5 text-[11px] font-black bg-amber-400 text-slate-950 rounded-full">0</span>
+                    <span>Order</span>
+                    <span id="nav-cart-count" class="px-1.5 py-0.5 text-[11px] font-black bg-amber-400 text-charcoal-950 rounded-full">0</span>
                 </button>
             </div>
         </div>
         <!-- Mobile search -->
         <div class="md:hidden px-4 pb-2.5">
             <div class="relative">
-                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs">🔍</span>
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 text-xs">🔍</span>
                 <input id="store-search-mobile" type="text" oninput="syncMobileSearch(this.value)" placeholder="Search menu items..."
-                       class="w-full bg-slate-100 dark:bg-darkslate-850 border border-slate-200 dark:border-slate-700 rounded-xl pl-9 pr-4 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500/40">
+                       class="w-full bg-white dark:bg-charcoal-900 border border-stone-200 dark:border-stone-800 rounded-xl pl-9 pr-4 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-ember-500/40">
             </div>
         </div>
     </header>
 
-    <!-- Hero Banner -->
-    <section class="relative overflow-hidden bg-gradient-to-br from-slate-900 via-darkslate-900 to-rose-950 text-white">
-        <div class="max-w-7xl mx-auto px-4 py-8 sm:py-12 grid md:grid-cols-12 gap-6 items-center">
-            <div class="md:col-span-7 space-y-4">
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/30 text-rose-200 text-xs font-bold">
-                    <span>🔥 Fresh & Hot</span>
-                    <span>•</span>
-                    <span>⏱️ 30–45 mins Delivery</span>
+    <!-- Editorial Street-Food Hero -->
+    <section class="relative overflow-hidden bg-charcoal-950 text-white border-b border-stone-800">
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(225,29,72,0.22),transparent_55%),radial-gradient(circle_at_bottom_left,rgba(245,158,11,0.14),transparent_50%)] pointer-events-none"></div>
+        <div class="max-w-7xl mx-auto px-4 py-10 sm:py-14 relative grid lg:grid-cols-12 gap-8 items-center">
+            <div class="lg:col-span-7 space-y-5 animate-fade-up">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-bold">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span>Kitchen Open Now • Instant WhatsApp & POS Sync</span>
                 </div>
-                <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight">
-                    Craving <span class="text-amber-400">Crispy Zingers</span>, Loaded Pizzas & Deals?
+                <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.03]">
+                    BOLD FLAVORS.<br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-amber-400 to-ember-500">HOT TO YOUR DOOR.</span>
                 </h1>
-                <p class="text-slate-300 text-sm sm:text-base max-w-xl">
-                    Opposite Stylo Shopping Center, Circular Road, Dera Ismail Khan. Order online in seconds — instant confirmation to our kitchen & WhatsApp!
+                <p class="text-stone-300 text-sm sm:text-base max-w-xl leading-relaxed">
+                    D.I. Khan's favorite crispy Zingers, wood-fired Tikka & Malai Boti pizzas, flaky Paratha Rolls, and 26 value Deals — prepared fresh on order.
                 </p>
                 <div class="flex flex-wrap items-center gap-3 pt-1">
                     <a href="#menu-section" onclick="selectCategory('deals')"
-                       class="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-500 hover:to-rose-600 font-extrabold text-sm shadow-lg shadow-rose-900/40 transition active:scale-95">
-                        🌟 Explore Deals (1–26)
+                       class="px-6 py-3 rounded-2xl bg-gradient-to-r from-ember-600 to-ember-700 hover:from-ember-500 hover:to-ember-600 font-extrabold text-sm shadow-xl shadow-ember-600/30 transition active:scale-95">
+                        🌟 Explore 26 Deals
                     </a>
                     <a href="#menu-section"
-                       class="px-5 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 font-bold text-sm transition">
-                        🍕 Full Menu
+                       class="px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 font-bold text-sm transition">
+                        🍕 Browse Full Menu
                     </a>
                     <button type="button" onclick="openLocationModal()"
-                            class="px-4 py-2.5 rounded-2xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/30 text-emerald-200 font-bold text-xs transition">
-                        📍 Detect My Location
+                            class="px-4 py-3 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/30 text-emerald-300 font-bold text-xs transition">
+                        📍 Pin Live GPS
                     </button>
                 </div>
             </div>
-            <div class="md:col-span-5 hidden md:grid grid-cols-2 gap-3">
-                <img src="/static/items/deal_1.jpg" alt="Deals" class="rounded-2xl h-32 w-full object-cover shadow-xl border border-white/10">
-                <img src="/static/items/b_zinger.jpg" alt="Zinger" class="rounded-2xl h-32 w-full object-cover shadow-xl border border-white/10 mt-4">
-                <img src="/static/items/pz_sp_med.jpg" alt="Pizza" class="rounded-2xl h-32 w-full object-cover shadow-xl border border-white/10">
-                <img src="/static/items/pr_chicken.jpg" alt="Paratha Roll" class="rounded-2xl h-32 w-full object-cover shadow-xl border border-white/10 mt-4">
+
+            <!-- Featured Visual Collage -->
+            <div class="lg:col-span-5 hidden lg:grid grid-cols-2 gap-3.5">
+                <div class="space-y-3.5">
+                    <div class="relative rounded-2xl overflow-hidden border border-white/10 shadow-2xl group">
+                        <img src="/static/items/b_zinger.jpg" alt="Zinger Burger" class="h-36 w-full object-cover group-hover:scale-105 transition duration-500">
+                        <div class="absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-black/85 to-transparent text-xs font-extrabold">🍔 Crispy Zinger</div>
+                    </div>
+                    <div class="relative rounded-2xl overflow-hidden border border-white/10 shadow-2xl group">
+                        <img src="/static/items/pr_chicken.jpg" alt="Paratha Roll" class="h-32 w-full object-cover group-hover:scale-105 transition duration-500">
+                        <div class="absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-black/85 to-transparent text-xs font-extrabold">🌯 Paratha Rolls</div>
+                    </div>
+                </div>
+                <div class="space-y-3.5 pt-6">
+                    <div class="relative rounded-2xl overflow-hidden border border-white/10 shadow-2xl group">
+                        <img src="/static/items/pz_sp_med.jpg" alt="Special Pizza" class="h-32 w-full object-cover group-hover:scale-105 transition duration-500">
+                        <div class="absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-black/85 to-transparent text-xs font-extrabold">🍕 Special Pizzas</div>
+                    </div>
+                    <div class="relative rounded-2xl overflow-hidden border border-white/10 shadow-2xl group">
+                        <img src="/static/items/deal_1.jpg" alt="Value Deals" class="h-36 w-full object-cover group-hover:scale-105 transition duration-500">
+                        <div class="absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-black/85 to-transparent text-xs font-extrabold">🌟 26 Value Deals</div>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
 
     <!-- Main Menu Section -->
-    <main id="menu-section" class="max-w-7xl mx-auto px-4 py-6">
-        <!-- Category Pills -->
-        <div class="sticky top-[65px] md:top-[65px] z-30 bg-slate-50/95 dark:bg-darkslate-950/95 backdrop-blur-md py-3 -mx-4 px-4 border-b border-slate-200/70 dark:border-slate-800/80 mb-5">
+    <main id="menu-section" class="max-w-7xl mx-auto px-4 py-7">
+        <!-- Sticky Category Pills -->
+        <div class="sticky top-[65px] z-30 bg-cream-50/95 dark:bg-charcoal-950/95 backdrop-blur-xl py-3 -mx-4 px-4 border-b border-stone-200/80 dark:border-stone-800/80 mb-6">
             <div id="store-cat-pills" class="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-thin">
-                <button onclick="selectCategory('all', this)" class="cat-pill active px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition">🌟 All Items</button>
-                <button onclick="selectCategory('deals', this)" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-white dark:bg-darkslate-850 border border-slate-200 dark:border-slate-800 transition">🌟 Deals (1–26)</button>
-                <button onclick="selectCategory('pizza_regular', this)" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-white dark:bg-darkslate-850 border border-slate-200 dark:border-slate-800 transition">🍕 Regular Pizzas</button>
-                <button onclick="selectCategory('pizza_special', this)" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-white dark:bg-darkslate-850 border border-slate-200 dark:border-slate-800 transition">🍕 Special Pizzas</button>
-                <button onclick="selectCategory('burgers', this)" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-white dark:bg-darkslate-850 border border-slate-200 dark:border-slate-800 transition">🍔 Burgers</button>
-                <button onclick="selectCategory('shawarma', this)" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-white dark:bg-darkslate-850 border border-slate-200 dark:border-slate-800 transition">🌯 Shawarma</button>
-                <button onclick="selectCategory('paratha_roll', this)" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-white dark:bg-darkslate-850 border border-slate-200 dark:border-slate-800 transition">🌯 Paratha Rolls</button>
-                <button onclick="selectCategory('wraps', this)" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-white dark:bg-darkslate-850 border border-slate-200 dark:border-slate-800 transition">🌯 Wraps</button>
-                <button onclick="selectCategory('pasta', this)" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-white dark:bg-darkslate-850 border border-slate-200 dark:border-slate-800 transition">🍝 Pasta</button>
-                <button onclick="selectCategory('sandwich', this)" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-white dark:bg-darkslate-850 border border-slate-200 dark:border-slate-800 transition">🥪 Sandwiches</button>
-                <button onclick="selectCategory('fries', this)" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-white dark:bg-darkslate-850 border border-slate-200 dark:border-slate-800 transition">🍟 Fries</button>
-                <button onclick="selectCategory('wings_nuggets', this)" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-white dark:bg-darkslate-850 border border-slate-200 dark:border-slate-800 transition">🍗 Wings & Nuggets</button>
+                <button onclick="selectCategory('all', this)" class="cat-pill active px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap border border-stone-200 dark:border-stone-800 transition">🌟 All Items</button>
+                <button onclick="selectCategory('deals', this)" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-white dark:bg-charcoal-900 border border-stone-200 dark:border-stone-800 transition">🌟 Deals (1–26)</button>
+                <button onclick="selectCategory('pizza_regular', this)" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-white dark:bg-charcoal-900 border border-stone-200 dark:border-stone-800 transition">🍕 Regular Pizzas</button>
+                <button onclick="selectCategory('pizza_special', this)" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-white dark:bg-charcoal-900 border border-stone-200 dark:border-stone-800 transition">🍕 Special Pizzas</button>
+                <button onclick="selectCategory('burgers', this)" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-white dark:bg-charcoal-900 border border-stone-200 dark:border-stone-800 transition">🍔 Burgers</button>
+                <button onclick="selectCategory('shawarma', this)" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-white dark:bg-charcoal-900 border border-stone-200 dark:border-stone-800 transition">🌯 Shawarma</button>
+                <button onclick="selectCategory('paratha_roll', this)" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-white dark:bg-charcoal-900 border border-stone-200 dark:border-stone-800 transition">🌯 Paratha Rolls</button>
+                <button onclick="selectCategory('wraps', this)" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-white dark:bg-charcoal-900 border border-stone-200 dark:border-stone-800 transition">🌯 Wraps</button>
+                <button onclick="selectCategory('pasta', this)" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-white dark:bg-charcoal-900 border border-stone-200 dark:border-stone-800 transition">🍝 Pasta</button>
+                <button onclick="selectCategory('sandwich', this)" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-white dark:bg-charcoal-900 border border-stone-200 dark:border-stone-800 transition">🥪 Sandwiches</button>
+                <button onclick="selectCategory('fries', this)" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-white dark:bg-charcoal-900 border border-stone-200 dark:border-stone-800 transition">🍟 Fries</button>
+                <button onclick="selectCategory('wings_nuggets', this)" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-white dark:bg-charcoal-900 border border-stone-200 dark:border-stone-800 transition">🍗 Wings & Nuggets</button>
             </div>
         </div>
 
         <!-- Menu Grid -->
-        <div id="store-menu-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
-            <div class="col-span-full py-16 text-center text-slate-400 text-sm">Loading menu...</div>
+        <div id="store-menu-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5 sm:gap-4">
+            <div class="col-span-full py-16 text-center text-stone-400 text-sm">Loading menu...</div>
         </div>
     </main>
 
     <!-- Footer -->
-    <footer class="mt-12 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-darkslate-900 py-6 text-center text-xs text-slate-500 dark:text-slate-400">
-        <p class="font-bold text-slate-700 dark:text-slate-300">Cherry Peri Fast Food — Opposite Stylo Shopping Center, Circular Road, D.I. Khan</p>
+    <footer class="mt-14 border-t border-stone-200 dark:border-stone-800 bg-white dark:bg-charcoal-900 py-8 text-center text-xs text-stone-500 dark:text-stone-400">
+        <p class="font-display font-extrabold text-sm text-stone-800 dark:text-stone-200">CHERRY PERI FAST FOOD</p>
+        <p class="mt-1">Opposite Stylo Shopping Center, Circular Road, Dera Ismail Khan</p>
         <p class="mt-1">📞 0332-7247289 • 0341-5531083 • Freshly Prepared & Delivered</p>
     </footer>
 
     <!-- Floating Mobile Cart Bar -->
     <div id="mobile-cart-bar" class="fixed bottom-4 inset-x-4 z-30 hidden sm:hidden">
         <button type="button" onclick="openCartDrawer()"
-                class="w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-gradient-to-r from-rose-600 to-rose-700 text-white font-bold shadow-2xl">
+                class="w-full flex items-center justify-between px-4 py-3.5 rounded-2xl bg-gradient-to-r from-ember-600 to-ember-700 text-white font-bold shadow-2xl">
             <span class="flex items-center gap-2"><span>🛒</span><span id="mobile-bar-count">0 items</span></span>
             <span id="mobile-bar-total" class="font-black">Rs. 0 →</span>
         </button>
     </div>
 
     <!-- Live Location Prompt Modal -->
-    <div id="location-modal-backdrop" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
-        <div class="bg-white dark:bg-darkslate-850 border border-slate-200 dark:border-slate-700 rounded-3xl shadow-2xl w-full max-w-sm p-6 text-center space-y-4">
+    <div id="location-modal-backdrop" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-charcoal-900 border border-stone-200 dark:border-stone-700 rounded-3xl shadow-2xl w-full max-w-sm p-6 text-center space-y-4">
             <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center text-3xl">📍</div>
             <div>
-                <h3 class="text-lg font-black">Enable Live Location?</h3>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                    Allow GPS location so our rider & kitchen receive your exact Google Maps pin for faster delivery.
+                <h3 class="font-display text-lg font-extrabold">Pin Your Live Location?</h3>
+                <p class="text-xs text-stone-500 dark:text-stone-400 mt-1.5 leading-relaxed">
+                    Allow GPS access so our rider & kitchen receive your exact Google Maps link for fast delivery.
                 </p>
             </div>
             <p id="loc-modal-status" class="text-xs font-semibold text-amber-500 hidden"></p>
@@ -172,7 +219,7 @@ def render_store_html() -> str:
                     📍 Detect My Live Location
                 </button>
                 <button type="button" onclick="closeLocationModal()"
-                        class="w-full py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-xs">
+                        class="w-full py-2.5 rounded-2xl bg-stone-100 dark:bg-charcoal-800 text-stone-600 dark:text-stone-300 font-bold text-xs">
                     Skip for Now
                 </button>
             </div>
@@ -181,15 +228,15 @@ def render_store_html() -> str:
 
     <!-- Variant Selection Modal -->
     <div id="variant-modal-backdrop" onclick="if(event.target===this) closeVariantModal()"
-         class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-        <div class="bg-white dark:bg-darkslate-850 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl w-full max-w-xs overflow-hidden">
-            <div class="flex items-center gap-3 p-3.5 border-b border-slate-100 dark:border-slate-800">
+         class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-charcoal-900 border border-stone-200 dark:border-stone-700 rounded-2xl shadow-2xl w-full max-w-xs overflow-hidden">
+            <div class="flex items-center gap-3 p-3.5 border-b border-stone-100 dark:border-stone-800">
                 <img id="variant-modal-img" src="" alt="" class="w-12 h-12 rounded-xl object-cover shrink-0">
                 <div class="min-w-0 flex-1">
-                    <div class="text-[10px] font-bold uppercase tracking-wider text-rose-500">Select Option</div>
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-ember-500">Select Option</div>
                     <h3 id="variant-modal-title" class="text-sm font-black truncate"></h3>
                 </div>
-                <button type="button" onclick="closeVariantModal()" class="text-slate-400 hover:text-slate-600 text-lg font-bold px-1">✕</button>
+                <button type="button" onclick="closeVariantModal()" class="text-stone-400 hover:text-stone-600 text-lg font-bold px-1">✕</button>
             </div>
             <div id="variant-modal-options" class="p-3.5 space-y-2"></div>
         </div>
@@ -197,65 +244,65 @@ def render_store_html() -> str:
 
     <!-- Slide-Out Cart & Checkout Drawer -->
     <div id="cart-drawer-backdrop" onclick="if(event.target===this) closeCartDrawer()"
-         class="fixed inset-0 z-50 hidden justify-end bg-black/60 backdrop-blur-sm">
-        <div class="w-full max-w-md bg-white dark:bg-darkslate-900 h-full flex flex-col shadow-2xl">
-            <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-                <h2 class="text-lg font-black flex items-center gap-2">🛒 Your Order</h2>
-                <button type="button" onclick="closeCartDrawer()" class="p-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold">✕</button>
+         class="fixed inset-0 z-50 hidden justify-end bg-black/65 backdrop-blur-sm">
+        <div class="w-full max-w-md bg-white dark:bg-charcoal-900 h-full flex flex-col shadow-2xl border-l border-stone-200 dark:border-stone-800">
+            <div class="p-4 border-b border-stone-200 dark:border-stone-800 flex items-center justify-between">
+                <h2 class="font-display text-lg font-extrabold flex items-center gap-2">🛒 Your Order</h2>
+                <button type="button" onclick="closeCartDrawer()" class="p-1.5 rounded-xl bg-stone-100 dark:bg-charcoal-800 text-sm font-bold">✕</button>
             </div>
 
             <div class="flex-1 overflow-y-auto p-4 space-y-4">
                 <div id="cart-items-list" class="space-y-2.5"></div>
 
                 <!-- Checkout Form -->
-                <div id="checkout-form" class="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-3">
+                <div id="checkout-form" class="pt-3 border-t border-stone-200 dark:border-stone-800 space-y-3">
                     <div class="grid grid-cols-2 gap-2">
                         <button type="button" id="btn-type-delivery" onclick="setOrderType('delivery')"
-                                class="py-2 rounded-xl text-xs font-extrabold border-2 border-rose-600 bg-rose-600/10 text-rose-600 dark:text-rose-400">
+                                class="py-2.5 rounded-xl text-xs font-extrabold border-2 border-ember-600 bg-ember-600/10 text-ember-600 dark:text-ember-500">
                             🛵 Delivery
                         </button>
                         <button type="button" id="btn-type-takeaway" onclick="setOrderType('takeaway')"
-                                class="py-2 rounded-xl text-xs font-extrabold border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">
+                                class="py-2.5 rounded-xl text-xs font-extrabold border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300">
                             🛍️ Takeaway
                         </button>
                     </div>
 
                     <input id="cust-name" type="text" placeholder="Your Full Name *"
-                           class="w-full bg-slate-100 dark:bg-darkslate-850 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/40">
+                           class="w-full bg-stone-100 dark:bg-charcoal-950 border border-stone-200 dark:border-stone-800 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-ember-500/40">
                     <input id="cust-phone" type="tel" placeholder="WhatsApp / Phone (e.g. 0332-1234567) *"
-                           class="w-full bg-slate-100 dark:bg-darkslate-850 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/40">
+                           class="w-full bg-stone-100 dark:bg-charcoal-950 border border-stone-200 dark:border-stone-800 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-ember-500/40">
 
                     <div id="address-block" class="space-y-2">
                         <div class="flex items-center justify-between text-xs">
-                            <span class="font-bold text-slate-600 dark:text-slate-300">Delivery Address</span>
+                            <span class="font-bold text-stone-600 dark:text-stone-300">Delivery Address</span>
                             <button type="button" onclick="detectLiveLocation()" class="text-emerald-600 dark:text-emerald-400 font-bold hover:underline">
                                 📍 Use Live GPS
                             </button>
                         </div>
                         <div id="checkout-loc-pill" class="hidden text-[11px] px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 font-semibold"></div>
                         <input id="cust-address" type="text" placeholder="House / Street / Mohalla (e.g. Muryali Mod) *"
-                               class="w-full bg-slate-100 dark:bg-darkslate-850 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/40">
+                               class="w-full bg-stone-100 dark:bg-charcoal-950 border border-stone-200 dark:border-stone-800 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-ember-500/40">
                     </div>
 
                     <input id="cust-notes" type="text" placeholder="Special Notes (e.g. extra spicy, kam sauce)"
-                           class="w-full bg-slate-100 dark:bg-darkslate-850 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500/40">
+                           class="w-full bg-stone-100 dark:bg-charcoal-950 border border-stone-200 dark:border-stone-800 rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-ember-500/40">
                 </div>
 
                 <!-- Order Success Box -->
                 <div id="order-success-box" class="hidden rounded-2xl bg-emerald-500/10 border border-emerald-500/30 p-4 space-y-2">
                     <div class="text-emerald-600 dark:text-emerald-400 font-black text-base">✅ Order Confirmed!</div>
-                    <p class="text-xs text-slate-600 dark:text-slate-300">Your order has been sent to our kitchen & WhatsApp!</p>
-                    <pre id="order-receipt-pre" class="text-[11px] whitespace-pre-wrap font-sans bg-white dark:bg-darkslate-950 p-3 rounded-xl border border-slate-200 dark:border-slate-800"></pre>
+                    <p class="text-xs text-stone-600 dark:text-stone-300">Your order has been sent to our kitchen & WhatsApp!</p>
+                    <pre id="order-receipt-pre" class="text-[11px] whitespace-pre-wrap font-sans bg-white dark:bg-charcoal-950 p-3 rounded-xl border border-stone-200 dark:border-stone-800"></pre>
                 </div>
             </div>
 
-            <div class="p-4 border-t border-slate-200 dark:border-slate-800 space-y-3 bg-slate-50 dark:bg-darkslate-950">
+            <div class="p-4 border-t border-stone-200 dark:border-stone-800 space-y-3 bg-stone-50 dark:bg-charcoal-950">
                 <div class="flex items-center justify-between text-sm font-black">
                     <span>Total (Free Delivery)</span>
                     <span id="cart-total-display" class="text-lg text-emerald-600 dark:text-emerald-400">Rs. 0</span>
                 </div>
                 <button id="place-order-btn" type="button" onclick="placeWebOrder()"
-                        class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-500 hover:to-rose-600 text-white font-black text-sm shadow-lg active:scale-95 transition">
+                        class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-ember-600 to-ember-700 hover:from-ember-500 hover:to-ember-600 text-white font-black text-sm shadow-lg active:scale-95 transition">
                     🚀 Place Order Now
                 </button>
             </div>
@@ -306,13 +353,13 @@ def render_store_html() -> str:
                     const lng = pos.coords.longitude.toFixed(6);
                     detectedLocationUrl = `https://maps.google.com/?q=${lat},${lng}`;
                     document.getElementById('loc-badge-icon').innerText = '✅';
-                    document.getElementById('loc-badge-text').innerText = 'Location Ready';
+                    document.getElementById('loc-badge-text').innerText = 'GPS Pinned';
                     const pill = document.getElementById('checkout-loc-pill');
                     pill.innerHTML = `📍 Live GPS attached: <a href="${detectedLocationUrl}" target="_blank" class="underline">${lat}, ${lng}</a>`;
                     pill.classList.remove('hidden');
                     closeLocationModal();
                 },
-                (err) => {
+                () => {
                     if (statusEl) {
                         statusEl.innerText = 'Location permission denied. You can enter your address manually.';
                         statusEl.classList.remove('hidden');
@@ -353,7 +400,7 @@ def render_store_html() -> str:
             if (currentSearch) list = list.filter(i => i.name.toLowerCase().includes(currentSearch));
 
             if (!list.length) {
-                grid.innerHTML = `<div class="col-span-full py-16 text-center text-slate-400 text-sm">No items found.</div>`;
+                grid.innerHTML = `<div class="col-span-full py-16 text-center text-stone-400 text-sm">No items found.</div>`;
                 return;
             }
 
@@ -372,24 +419,30 @@ def render_store_html() -> str:
                     const mn = Math.min(...vals), mx = Math.max(...vals);
                     priceText = mn === mx ? `Rs. ${mn}` : `Rs. ${mn}–${mx}`;
                 }
+                const inCartQty = cart
+                    .filter(c => c.id === item.id || c.id.startsWith(item.id + '_'))
+                    .reduce((s, c) => s + c.qty, 0);
 
-                const card = document.createElement('div');
-                card.className = "bg-white dark:bg-darkslate-850 border border-slate-200/80 dark:border-slate-800 hover:border-rose-500/50 rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all flex flex-col justify-between cursor-pointer group";
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.className = "w-full text-left bg-white dark:bg-charcoal-900 border border-stone-200/90 dark:border-stone-800 hover:border-ember-500/60 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all flex flex-col justify-between cursor-pointer group active:scale-[0.98]";
                 card.onclick = () => hasVar ? openVariantModal(item) : addToCart(item.id, item.name, item.price);
                 card.innerHTML = `
-                    <div>
-                        <div class="relative h-32 sm:h-36 bg-slate-100 dark:bg-darkslate-900 overflow-hidden">
-                            <img src="${item.image}" alt="${title}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-                            ${hasVar ? `<span class="absolute top-2 right-2 px-2 py-0.5 rounded-lg text-[10px] font-extrabold bg-amber-400 text-slate-950 shadow">Options</span>` : ''}
+                    <div class="w-full">
+                        <div class="relative h-32 sm:h-36 bg-stone-100 dark:bg-charcoal-950 overflow-hidden">
+                            <img src="${item.image}" alt="${title}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            <div class="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-black/60 to-transparent"></div>
+                            ${inCartQty > 0 ? `<span class="absolute top-2 left-2 px-2 py-0.5 rounded-lg text-[10px] font-black bg-emerald-500 text-charcoal-950 shadow">${inCartQty}x</span>` : ''}
+                            ${hasVar ? `<span class="absolute top-2 right-2 px-2 py-0.5 rounded-lg text-[10px] font-extrabold bg-amber-400 text-charcoal-950 shadow">Options</span>` : ''}
                         </div>
                         <div class="p-3">
-                            <h3 class="text-xs sm:text-sm font-extrabold leading-snug line-clamp-1">${title}</h3>
-                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2 min-h-[28px]">${desc || (item.category_name || '').split('(')[0].trim()}</p>
+                            <h3 class="text-xs sm:text-sm font-extrabold leading-snug line-clamp-1 group-hover:text-ember-600 dark:group-hover:text-amber-400 transition-colors">${title}</h3>
+                            <p class="text-[11px] text-stone-500 dark:text-stone-400 mt-0.5 line-clamp-2 min-h-[28px]">${desc || (item.category_name || '').split('(')[0].trim()}</p>
                         </div>
                     </div>
-                    <div class="px-3 pb-3 pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                    <div class="w-full px-3 pb-3 pt-2 border-t border-stone-100 dark:border-stone-800 flex items-center justify-between">
                         <span class="text-sm font-black text-emerald-600 dark:text-emerald-400">${priceText}</span>
-                        <span class="px-2.5 py-1 rounded-xl bg-rose-600 text-white text-[11px] font-bold group-hover:bg-rose-500 transition">${hasVar ? 'Choose' : '+ Add'}</span>
+                        <span class="px-2.5 py-1 rounded-xl bg-ember-600 text-white text-[11px] font-bold group-hover:bg-ember-500 transition">${hasVar ? 'Choose' : '+ Add'}</span>
                     </div>
                 `;
                 grid.appendChild(card);
@@ -406,7 +459,7 @@ def render_store_html() -> str:
                 const label = k.charAt(0).toUpperCase() + k.slice(1);
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.className = "w-full flex items-center justify-between px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-600 hover:text-white font-bold text-sm transition";
+                btn.className = "w-full flex items-center justify-between px-4 py-3 rounded-xl bg-stone-100 dark:bg-charcoal-800 hover:bg-ember-600 hover:text-white font-bold text-sm transition";
                 btn.innerHTML = `<span>${label}</span><span class="font-black">Rs. ${p}</span>`;
                 btn.onclick = () => {
                     addToCart(`${item.id}_${k}`, `${item.name} (${label})`, p);
@@ -429,6 +482,7 @@ def render_store_html() -> str:
             if (ex) ex.qty += 1;
             else cart.push({ id, name, price, qty: 1 });
             renderCart();
+            renderGrid();
         }
 
         function updateQty(id, delta) {
@@ -437,6 +491,7 @@ def render_store_html() -> str:
             ex.qty += delta;
             if (ex.qty <= 0) cart = cart.filter(i => i.id !== id);
             renderCart();
+            renderGrid();
         }
 
         function renderCart() {
@@ -452,22 +507,22 @@ def render_store_html() -> str:
 
             const listEl = document.getElementById('cart-items-list');
             if (!cart.length) {
-                listEl.innerHTML = `<div class="py-10 text-center text-slate-400 text-xs">Your cart is empty. Add items from the menu!</div>`;
+                listEl.innerHTML = `<div class="py-10 text-center text-stone-400 text-xs">Your cart is empty. Add items from the menu!</div>`;
                 return;
             }
             listEl.innerHTML = '';
             cart.forEach(it => {
                 const row = document.createElement('div');
-                row.className = "flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-100 dark:bg-darkslate-850 text-xs";
+                row.className = "flex items-center justify-between gap-2 p-2.5 rounded-xl bg-stone-100 dark:bg-charcoal-950 text-xs";
                 row.innerHTML = `
                     <div class="min-w-0 flex-1">
                         <div class="font-bold truncate">${it.name}</div>
                         <div class="text-emerald-600 dark:text-emerald-400 font-bold">Rs. ${it.price * it.qty}</div>
                     </div>
                     <div class="flex items-center gap-1.5">
-                        <button onclick="updateQty('${it.id}', -1)" class="w-6 h-6 rounded-lg bg-white dark:bg-slate-800 font-bold">-</button>
+                        <button onclick="updateQty('${it.id}', -1)" class="w-6 h-6 rounded-lg bg-white dark:bg-charcoal-800 font-bold">-</button>
                         <span class="w-4 text-center font-bold">${it.qty}</span>
-                        <button onclick="updateQty('${it.id}', 1)" class="w-6 h-6 rounded-lg bg-white dark:bg-slate-800 font-bold">+</button>
+                        <button onclick="updateQty('${it.id}', 1)" class="w-6 h-6 rounded-lg bg-white dark:bg-charcoal-800 font-bold">+</button>
                     </div>
                 `;
                 listEl.appendChild(row);
@@ -480,12 +535,12 @@ def render_store_html() -> str:
             const tBtn = document.getElementById('btn-type-takeaway');
             const addrBlock = document.getElementById('address-block');
             if (t === 'delivery') {
-                dBtn.className = "py-2 rounded-xl text-xs font-extrabold border-2 border-rose-600 bg-rose-600/10 text-rose-600 dark:text-rose-400";
-                tBtn.className = "py-2 rounded-xl text-xs font-extrabold border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300";
+                dBtn.className = "py-2.5 rounded-xl text-xs font-extrabold border-2 border-ember-600 bg-ember-600/10 text-ember-600 dark:text-ember-500";
+                tBtn.className = "py-2.5 rounded-xl text-xs font-extrabold border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300";
                 addrBlock.classList.remove('hidden');
             } else {
-                tBtn.className = "py-2 rounded-xl text-xs font-extrabold border-2 border-rose-600 bg-rose-600/10 text-rose-600 dark:text-rose-400";
-                dBtn.className = "py-2 rounded-xl text-xs font-extrabold border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300";
+                tBtn.className = "py-2.5 rounded-xl text-xs font-extrabold border-2 border-ember-600 bg-ember-600/10 text-ember-600 dark:text-ember-500";
+                dBtn.className = "py-2.5 rounded-xl text-xs font-extrabold border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300";
                 addrBlock.classList.add('hidden');
             }
         }
@@ -538,6 +593,7 @@ def render_store_html() -> str:
                 if (!res.ok) throw new Error(data.detail || 'Order failed');
                 cart = [];
                 renderCart();
+                renderGrid();
                 document.getElementById('checkout-form').classList.add('hidden');
                 document.getElementById('place-order-btn').classList.add('hidden');
                 document.getElementById('order-receipt-pre').innerText = data.slip || `Order ${data.order_id} confirmed!`;
