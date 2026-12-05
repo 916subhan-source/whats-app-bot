@@ -473,7 +473,11 @@ def render_store_html() -> str:
                 const el = document.createElement('button');
                 el.type = 'button';
                 el.className = "shrink-0 w-44 sm:w-48 text-left bg-white dark:bg-charcoal-900 border border-stone-200 dark:border-stone-800 hover:border-ember-500/60 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition active:scale-95";
-                el.onclick = () => hasVar ? openVariantModal(item) : addToCart(item.id, item.name, item.price);
+                el.onclick = () => {
+                    if (item.category === 'pizza_regular' || item.category === 'pizza_special') openPizzaModal(item);
+                    else if (hasVar) openVariantModal(item);
+                    else addToCart(item.id, item.name, item.price);
+                };
                 el.innerHTML = `
                     <img src="${item.image}" alt="${item.name}" class="h-24 w-full object-cover">
                     <div class="p-2.5">
@@ -535,7 +539,11 @@ def render_store_html() -> str:
                 const card = document.createElement('button');
                 card.type = 'button';
                 card.className = "w-full text-left bg-white dark:bg-charcoal-900 border border-stone-200/90 dark:border-stone-800 hover:border-ember-500/60 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all flex flex-col justify-between cursor-pointer group active:scale-[0.98]";
-                card.onclick = () => hasVar ? openVariantModal(item) : addToCart(item.id, item.name, item.price);
+                card.onclick = () => {
+                    if (item.category === 'pizza_regular' || item.category === 'pizza_special') openPizzaModal(item);
+                    else if (hasVar) openVariantModal(item);
+                    else addToCart(item.id, item.name, item.price);
+                };
                 card.innerHTML = `
                     <div class="w-full">
                         <div class="relative h-32 sm:h-36 bg-stone-100 dark:bg-charcoal-950 overflow-hidden">
@@ -556,6 +564,78 @@ def render_store_html() -> str:
                 `;
                 grid.appendChild(card);
             });
+        }
+
+        function openPizzaModal(item) {
+            const modal = document.getElementById('variant-modal-backdrop');
+            document.getElementById('variant-modal-img').src = item.image;
+            document.getElementById('variant-modal-title').innerText = `${item.name} — Rs. ${item.price}`;
+            const opts = document.getElementById('variant-modal-options');
+            opts.innerHTML = '';
+
+            const flavors = item.category === 'pizza_special'
+                ? ['Cherry Peri Special', 'Malai Boti', 'Bihari Kabab']
+                : ['Tikka', 'Fajita', 'Tandoori', 'Hot N Spicy', 'BBQ', 'Cheese Lover'];
+            const crusts = ['Regular Pan', 'Peri Crown', 'Cheese Stuffer', 'Kabab Stuffer'];
+
+            let selectedFlavor = flavors[0];
+            let selectedCrust = crusts[0];
+
+            const flLabel = document.createElement('div');
+            flLabel.className = 'text-[11px] font-extrabold uppercase tracking-wider text-stone-400';
+            flLabel.innerText = '1. Choose Flavor';
+            opts.appendChild(flLabel);
+
+            const flGrid = document.createElement('div');
+            flGrid.className = 'grid grid-cols-2 gap-1.5';
+            flavors.forEach((fl, idx) => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = `px-2.5 py-2 rounded-xl text-xs font-bold border transition ${idx === 0 ? 'border-ember-600 bg-ember-600/15 text-ember-500' : 'border-stone-200 dark:border-stone-700 bg-stone-100 dark:bg-charcoal-800'}`;
+                b.innerText = fl;
+                b.onclick = () => {
+                    selectedFlavor = fl;
+                    flGrid.querySelectorAll('button').forEach(x => x.className = 'px-2.5 py-2 rounded-xl text-xs font-bold border transition border-stone-200 dark:border-stone-700 bg-stone-100 dark:bg-charcoal-800');
+                    b.className = 'px-2.5 py-2 rounded-xl text-xs font-bold border transition border-ember-600 bg-ember-600/15 text-ember-500';
+                };
+                flGrid.appendChild(b);
+            });
+            opts.appendChild(flGrid);
+
+            const crLabel = document.createElement('div');
+            crLabel.className = 'text-[11px] font-extrabold uppercase tracking-wider text-stone-400 pt-2';
+            crLabel.innerText = '2. Choose Crust';
+            opts.appendChild(crLabel);
+
+            const crGrid = document.createElement('div');
+            crGrid.className = 'grid grid-cols-2 gap-1.5';
+            crusts.forEach((cr, idx) => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = `px-2.5 py-2 rounded-xl text-xs font-bold border transition ${idx === 0 ? 'border-amber-500 bg-amber-500/15 text-amber-500' : 'border-stone-200 dark:border-stone-700 bg-stone-100 dark:bg-charcoal-800'}`;
+                b.innerText = cr;
+                b.onclick = () => {
+                    selectedCrust = cr;
+                    crGrid.querySelectorAll('button').forEach(x => x.className = 'px-2.5 py-2 rounded-xl text-xs font-bold border transition border-stone-200 dark:border-stone-700 bg-stone-100 dark:bg-charcoal-800');
+                    b.className = 'px-2.5 py-2 rounded-xl text-xs font-bold border transition border-amber-500 bg-amber-500/15 text-amber-500';
+                };
+                crGrid.appendChild(b);
+            });
+            opts.appendChild(crGrid);
+
+            const addBtn = document.createElement('button');
+            addBtn.type = 'button';
+            addBtn.className = 'w-full mt-3 py-3 rounded-xl bg-gradient-to-r from-ember-600 to-ember-700 text-white font-black text-sm shadow-lg active:scale-95 transition';
+            addBtn.innerText = `Add to Order — Rs. ${item.price}`;
+            addBtn.onclick = () => {
+                const key = `${item.id}_${selectedFlavor.toLowerCase().replace(/\s+/g, '_')}_${selectedCrust.toLowerCase().replace(/\s+/g, '_')}`;
+                addToCart(key, `${item.name} — ${selectedFlavor} (${selectedCrust})`, item.price);
+                closeVariantModal();
+            };
+            opts.appendChild(addBtn);
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
         }
 
         function openVariantModal(item) {
