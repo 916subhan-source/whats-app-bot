@@ -163,6 +163,17 @@ def render_store_html() -> str:
 
     <!-- Main Menu Section -->
     <main id="menu-section" class="max-w-7xl mx-auto px-3 sm:px-4 py-5 sm:py-7">
+        <!-- Popular Picks Strip -->
+        <section class="mb-6">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="font-display text-base sm:text-lg font-extrabold tracking-tight flex items-center gap-2">
+                    <span>🔥</span><span>Popular in D.I. Khan</span>
+                </h2>
+                <span class="text-[11px] font-bold text-stone-400">Tap to quick-add</span>
+            </div>
+            <div id="popular-strip" class="flex gap-3 overflow-x-auto pb-2 scrollbar-thin"></div>
+        </section>
+
         <!-- Sticky Category Pills -->
         <div class="sticky top-[106px] md:top-[65px] z-30 bg-cream-50/95 dark:bg-charcoal-950/95 backdrop-blur-xl py-2.5 sm:py-3 -mx-3 sm:-mx-4 px-3 sm:px-4 border-b border-stone-200/80 dark:border-stone-800/80 mb-5">
             <div id="store-cat-pills" class="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-thin">
@@ -290,10 +301,14 @@ def render_store_html() -> str:
                 </div>
 
                 <!-- Order Success Box -->
-                <div id="order-success-box" class="hidden rounded-2xl bg-emerald-500/10 border border-emerald-500/30 p-4 space-y-2">
+                <div id="order-success-box" class="hidden rounded-2xl bg-emerald-500/10 border border-emerald-500/30 p-4 space-y-3">
                     <div class="text-emerald-600 dark:text-emerald-400 font-black text-base">✅ Order Confirmed!</div>
                     <p class="text-xs text-stone-600 dark:text-stone-300">Your order has been sent to our kitchen & WhatsApp!</p>
                     <pre id="order-receipt-pre" class="text-[11px] whitespace-pre-wrap font-sans bg-white dark:bg-charcoal-950 p-3 rounded-xl border border-stone-200 dark:border-stone-800"></pre>
+                    <a href="https://wa.me/923327247289" target="_blank"
+                       class="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition">
+                        💬 Chat on WhatsApp (0332-7247289)
+                    </a>
                 </div>
             </div>
 
@@ -310,13 +325,35 @@ def render_store_html() -> str:
         </div>
     </div>
 
+    <!-- Toast Notification -->
+    <div id="store-toast" class="fixed top-20 right-4 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-2xl bg-stone-900 dark:bg-white text-white dark:text-stone-900 text-xs font-extrabold shadow-2xl border border-stone-700 dark:border-stone-200">
+        <span class="text-emerald-400 dark:text-emerald-600">✓</span>
+        <span id="store-toast-text">Added to cart</span>
+    </div>
+
     <script>
         let allItems = [];
         let cart = [];
+        try { cart = JSON.parse(localStorage.getItem('cherry_peri_web_cart') || '[]'); } catch (e) { cart = []; }
         let currentCategory = 'all';
         let currentSearch = '';
         let orderType = 'delivery';
         let detectedLocationUrl = '';
+        let _toastTimer = null;
+
+        function showToast(msg) {
+            const el = document.getElementById('store-toast');
+            const txt = document.getElementById('store-toast-text');
+            if (!el || !txt) return;
+            txt.innerText = msg;
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+            clearTimeout(_toastTimer);
+            _toastTimer = setTimeout(() => {
+                el.classList.add('hidden');
+                el.classList.remove('flex');
+            }, 1800);
+        }
 
         function toggleTheme() {
             document.documentElement.classList.toggle('dark');
@@ -421,7 +458,31 @@ def render_store_html() -> str:
             const res = await fetch('/api/menu');
             const data = await res.json();
             allItems = data.items || [];
+            renderPopularStrip();
             renderGrid();
+        }
+
+        function renderPopularStrip() {
+            const strip = document.getElementById('popular-strip');
+            if (!strip) return;
+            const popIds = ['deal_1', 'b_zinger', 'pz_sp_med', 'pr_chicken', 'fr_loaded', 'sh_chicken_platter'];
+            const pops = popIds.map(id => allItems.find(i => i.id === id)).filter(Boolean);
+            strip.innerHTML = '';
+            pops.forEach(item => {
+                const hasVar = item.prices && Object.keys(item.prices).length > 0;
+                const el = document.createElement('button');
+                el.type = 'button';
+                el.className = "shrink-0 w-44 sm:w-48 text-left bg-white dark:bg-charcoal-900 border border-stone-200 dark:border-stone-800 hover:border-ember-500/60 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition active:scale-95";
+                el.onclick = () => hasVar ? openVariantModal(item) : addToCart(item.id, item.name, item.price);
+                el.innerHTML = `
+                    <img src="${item.image}" alt="${item.name}" class="h-24 w-full object-cover">
+                    <div class="p-2.5">
+                        <div class="text-xs font-extrabold truncate">${item.name.split('(')[0].trim()}</div>
+                        <div class="text-[11px] font-black text-emerald-600 dark:text-emerald-400 mt-0.5">Rs. ${item.price}</div>
+                    </div>
+                `;
+                strip.appendChild(el);
+            });
         }
 
         function selectCategory(cat, btn) {
@@ -529,6 +590,8 @@ def render_store_html() -> str:
             const ex = cart.find(i => i.id === id);
             if (ex) ex.qty += 1;
             else cart.push({ id, name, price, qty: 1 });
+            try { localStorage.setItem('cherry_peri_web_cart', JSON.stringify(cart)); } catch (e) {}
+            showToast(`Added ${name.split('(')[0].trim()}`);
             renderCart();
             renderGrid();
         }
@@ -538,6 +601,7 @@ def render_store_html() -> str:
             if (!ex) return;
             ex.qty += delta;
             if (ex.qty <= 0) cart = cart.filter(i => i.id !== id);
+            try { localStorage.setItem('cherry_peri_web_cart', JSON.stringify(cart)); } catch (e) {}
             renderCart();
             renderGrid();
         }
@@ -640,6 +704,7 @@ def render_store_html() -> str:
                 const data = await res.json();
                 if (!res.ok) throw new Error(data.detail || 'Order failed');
                 cart = [];
+                try { localStorage.removeItem('cherry_peri_web_cart'); } catch (e) {}
                 renderCart();
                 renderGrid();
                 document.getElementById('checkout-form').classList.add('hidden');
