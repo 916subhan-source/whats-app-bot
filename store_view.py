@@ -69,11 +69,6 @@ def render_store_html() -> str:
 </head>
 <body class="bg-cream-50 dark:bg-charcoal-950 text-stone-900 dark:text-stone-100 min-h-screen transition-colors">
 
-    <!-- Top Announcement Strip -->
-    <div class="bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 text-charcoal-950 text-[11px] sm:text-xs font-extrabold py-1.5 px-4 text-center tracking-wide">
-        🔥 FREE DELIVERY IN D.I. KHAN • ⏱️ 30–45 MINS • 📍 OPP. STYLO SHOPPING CENTER, CIRCULAR ROAD
-    </div>
-
     <!-- Sticky Navbar -->
     <header class="sticky top-0 z-40 bg-cream-50/90 dark:bg-charcoal-950/90 backdrop-blur-xl border-b border-stone-200/80 dark:border-stone-800/80">
         <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
