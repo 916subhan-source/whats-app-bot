@@ -696,9 +696,9 @@ def render_store_html() -> str:
                 };
                 card.innerHTML = `
                     <div class="w-full">
-                        <div class="relative h-32 sm:h-36 bg-stone-100 dark:bg-charcoal-950 overflow-hidden">
-                            <img src="${item.image}" alt="${title}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                            <div class="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-black/60 to-transparent"></div>
+                        <div class="relative h-32 sm:h-36 bg-stone-100 dark:bg-charcoal-950 group-hover:bg-yellow-400 transition-colors duration-300 p-2 overflow-hidden rounded-t-2xl">
+                            <img src="${item.image}" alt="${title}" loading="lazy" class="w-full h-full object-cover rounded-xl group-hover:scale-110 transition-transform duration-300">
+                            <div class="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-black/60 to-transparent pointer-events-none"></div>
                             ${inCartQty > 0 ? `<span class="absolute top-2 left-2 px-2 py-0.5 rounded-lg text-[10px] font-black bg-emerald-500 text-charcoal-950 shadow">${inCartQty}x</span>` : ''}
                             ${hasVar ? `<span class="absolute top-2 right-2 px-2 py-0.5 rounded-lg text-[10px] font-extrabold bg-amber-400 text-charcoal-950 shadow">Options</span>` : ''}
                         </div>
@@ -709,7 +709,7 @@ def render_store_html() -> str:
                     </div>
                     <div class="w-full px-3 pb-3 pt-2 border-t border-stone-100 dark:border-stone-800 flex items-center justify-between">
                         <span class="text-sm font-black text-emerald-600 dark:text-emerald-400">${priceText}</span>
-                        <span class="px-2.5 py-1 rounded-xl bg-ember-600 text-white text-[11px] font-bold group-hover:bg-ember-500 transition">${hasVar ? 'Choose' : '+ Add'}</span>
+                        <span class="px-2.5 py-1 rounded-xl bg-yellow-400 text-charcoal-950 text-[11px] font-black group-hover:bg-yellow-300 transition">${hasVar ? 'Choose' : '+ Add'}</span>
                     </div>
                 `;
                 grid.appendChild(card);
