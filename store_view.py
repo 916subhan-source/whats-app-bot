@@ -118,59 +118,49 @@ def render_store_html() -> str:
         </div>
     </header>
 
-    <!-- Editorial Street-Food Hero (Cherry Peri Golden Doodle Pattern + Crimson & Charcoal) -->
-    <section class="relative overflow-hidden cherry-pattern text-charcoal-950 border-b-4 border-red-600">
-        <div class="absolute inset-0 bg-gradient-to-br from-yellow-300/60 via-transparent to-amber-500/70 pointer-events-none"></div>
-        <div class="max-w-7xl mx-auto px-4 py-10 sm:py-14 relative grid lg:grid-cols-12 gap-8 items-center">
+    <!-- Editorial Street-Food Hero (Sleek Dark Charcoal & Golden Yellow) -->
+    <section class="relative overflow-hidden bg-charcoal-950 text-white border-b border-stone-800">
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(250,204,21,0.16),transparent_55%),radial-gradient(circle_at_bottom_left,rgba(220,38,38,0.12),transparent_50%)] pointer-events-none"></div>
+        <div class="max-w-7xl mx-auto px-4 py-10 sm:py-16 relative grid lg:grid-cols-12 gap-8 items-center">
             <div class="lg:col-span-7 space-y-5 animate-fade-up">
-                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-charcoal-950 text-yellow-400 text-xs font-extrabold shadow-lg">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-yellow-400/10 border border-yellow-400/25 text-yellow-300 text-xs font-bold">
                     <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                     <span>Kitchen Open Now • Instant WhatsApp & POS Sync</span>
                 </div>
-                <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.03] drop-shadow-sm">
-                    <span class="text-charcoal-950">BOLD FLAVORS.</span><br>
-                    <span class="inline-block px-3 py-1 mt-1 rounded-2xl bg-red-600 text-white shadow-xl shadow-red-700/30">HOT TO YOUR DOOR.</span>
+                <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.05]">
+                    HAPPY TUMMY WITH<br>
+                    <span class="text-yellow-400">TASTY BURGERS & PIZZAS.</span>
                 </h1>
-                <p class="text-charcoal-900 font-semibold text-sm sm:text-base max-w-xl leading-relaxed bg-yellow-300/75 backdrop-blur-sm px-4 py-2.5 rounded-2xl border border-charcoal-950/10">
+                <p class="text-stone-300 text-sm sm:text-base max-w-xl leading-relaxed">
                     D.I. Khan's favorite crispy Zingers, wood-fired Tikka & Malai Boti pizzas, flaky Paratha Rolls, and 26 value Deals — prepared fresh on order.
                 </p>
-                <div class="flex flex-wrap items-center gap-3 pt-1">
+                <div class="flex flex-wrap items-center gap-6 pt-1 text-xs font-bold text-stone-300">
+                    <span class="flex items-center gap-1.5"><span class="text-yellow-400 text-base">🍴</span> Delicious</span>
+                    <span class="flex items-center gap-1.5"><span class="text-yellow-400 text-base">💧</span> Fresh</span>
+                    <span class="flex items-center gap-1.5"><span class="text-yellow-400 text-base">🌿</span> 100% Halal</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-3 pt-2">
                     <a href="#menu-section" onclick="selectCategory('deals')"
-                       class="px-6 py-3 rounded-2xl bg-red-600 hover:bg-red-700 text-white font-black text-sm shadow-xl shadow-red-700/30 transition active:scale-95">
+                       class="px-6 py-3 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-charcoal-950 font-black text-sm shadow-lg shadow-yellow-400/20 transition active:scale-95">
                         🌟 Explore 26 Deals
                     </a>
                     <a href="#menu-section"
-                       class="px-5 py-3 rounded-2xl bg-charcoal-950 hover:bg-charcoal-900 text-yellow-400 font-extrabold text-sm shadow-lg transition">
+                       class="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 font-bold text-sm transition">
                         🍕 Browse Full Menu
                     </a>
                     <button type="button" onclick="openLocationModal()"
-                            class="px-4 py-3 rounded-2xl bg-white/90 hover:bg-white text-charcoal-950 border border-charcoal-950/15 font-extrabold text-xs shadow transition">
+                            class="px-4 py-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/30 text-emerald-300 font-bold text-xs transition">
                         📍 Pin Live GPS
                     </button>
                 </div>
             </div>
 
-            <!-- Featured Visual Collage (with BurgerLandingPage movingY animation) -->
-            <div class="lg:col-span-5 hidden lg:grid grid-cols-2 gap-3.5 animate-movingY">
-                <div class="space-y-3.5">
-                    <div class="relative rounded-2xl overflow-hidden border border-white/10 shadow-2xl group">
-                        <img src="/static/items/b_zinger.jpg" alt="Zinger Burger" class="h-36 w-full object-cover group-hover:scale-105 transition duration-500">
-                        <div class="absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-black/85 to-transparent text-xs font-extrabold">🍔 Crispy Zinger</div>
-                    </div>
-                    <div class="relative rounded-2xl overflow-hidden border border-white/10 shadow-2xl group">
-                        <img src="/static/items/pr_chicken.jpg" alt="Paratha Roll" class="h-32 w-full object-cover group-hover:scale-105 transition duration-500">
-                        <div class="absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-black/85 to-transparent text-xs font-extrabold">🌯 Paratha Rolls</div>
-                    </div>
-                </div>
-                <div class="space-y-3.5 pt-6">
-                    <div class="relative rounded-2xl overflow-hidden border border-white/10 shadow-2xl group">
-                        <img src="/static/items/pz_sp_med.jpg" alt="Special Pizza" class="h-32 w-full object-cover group-hover:scale-105 transition duration-500">
-                        <div class="absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-black/85 to-transparent text-xs font-extrabold">🍕 Special Pizzas</div>
-                    </div>
-                    <div class="relative rounded-2xl overflow-hidden border border-white/10 shadow-2xl group">
-                        <img src="/static/items/deal_1.jpg" alt="Value Deals" class="h-36 w-full object-cover group-hover:scale-105 transition duration-500">
-                        <div class="absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-black/85 to-transparent text-xs font-extrabold">🌟 26 Value Deals</div>
-                    </div>
+            <!-- Single Clean Floating Hero Visual (BurgerLandingPage style) -->
+            <div class="lg:col-span-5 flex justify-center">
+                <div class="relative w-72 h-72 sm:w-80 sm:h-80 lg:w-96 lg:h-96 animate-movingY">
+                    <div class="absolute inset-4 rounded-full bg-yellow-400/20 blur-2xl"></div>
+                    <img src="/static/items/b_zinger.jpg" alt="Cherry Peri Crispy Zinger"
+                         class="relative w-full h-full object-cover rounded-3xl border-2 border-yellow-400/30 shadow-2xl">
                 </div>
             </div>
         </div>
