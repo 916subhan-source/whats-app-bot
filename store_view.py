@@ -14,7 +14,7 @@ def render_store_html() -> str:
     <title>Cherry Peri Fast Food — Order Fresh in D.I. Khan</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -22,7 +22,7 @@ def render_store_html() -> str:
             theme: {
                 extend: {
                     fontFamily: {
-                        display: ['"Syne"', 'sans-serif'],
+                        display: ['"Oswald"', 'sans-serif'],
                         sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
                     },
                     colors: {
@@ -36,7 +36,7 @@ def render_store_html() -> str:
     </script>
     <style>
         body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
-        .font-display { font-family: 'Syne', sans-serif; }
+        .font-display { font-family: 'Oswald', sans-serif; letter-spacing: 0.02em; }
         .scrollbar-thin::-webkit-scrollbar { height: 5px; width: 5px; }
         .scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(168,162,158,0.35); border-radius: 999px; }
         .cat-pill.active {
@@ -127,9 +127,9 @@ def render_store_html() -> str:
                     <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                     <span>Kitchen Open Now • Instant WhatsApp & POS Sync</span>
                 </div>
-                <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.05]">
-                    HAPPY TUMMY WITH<br>
-                    <span class="text-yellow-400">TASTY BURGERS & PIZZAS.</span>
+                <h1 class="font-display text-5xl sm:text-6xl lg:text-7xl font-bold uppercase tracking-wide leading-[1.02]">
+                    CRISPY ZINGERS.<br>
+                    <span class="text-yellow-400">HOT TO YOUR DOOR.</span>
                 </h1>
                 <p class="text-stone-300 text-sm sm:text-base max-w-xl leading-relaxed">
                     D.I. Khan's favorite crispy Zingers, wood-fired Tikka & Malai Boti pizzas, flaky Paratha Rolls, and 26 value Deals — prepared fresh on order.
