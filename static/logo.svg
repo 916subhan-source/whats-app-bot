@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <linearGradient id="cherryGrad" x1="15" y1="15" x2="60" y2="105" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ef4444"/>
+      <stop offset="100%" stop-color="#b91c1c"/>
+    </linearGradient>
+    <linearGradient id="periGrad" x1="60" y1="15" x2="105" y2="105" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#ea580c"/>
+    </linearGradient>
+  </defs>
+  <!-- Outer badge -->
+  <circle cx="60" cy="60" r="56" fill="#0c0a09" stroke="#ffffff" stroke-width="4"/>
+  <!-- Left Red Half-Circle + Fork Tine -->
+  <path d="M56 18 C32 20 16 38 16 60 C16 83 34 102 56 102 L56 58 C56 53 46 49 46 39 L46 25 L52 25 L52 38 L56 38 Z" fill="url(#cherryGrad)"/>
+  <!-- Right Orange Half-Circle + Fork Tine -->
+  <path d="M64 18 C88 20 104 38 104 60 C104 83 86 102 64 102 L64 58 C64 53 74 49 74 39 L74 25 L68 25 L68 38 L64 38 Z" fill="url(#periGrad)"/>
+  <!-- Center Fork Prong Accent -->
+  <rect x="57.5" y="25" width="5" height="14" rx="2.5" fill="#ffffff"/>
+</svg>

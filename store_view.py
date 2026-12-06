@@ -63,7 +63,7 @@ def render_store_html() -> str:
     <header class="sticky top-0 z-40 bg-cream-50/90 dark:bg-charcoal-950/90 backdrop-blur-xl border-b border-stone-200/80 dark:border-stone-800/80">
         <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
             <a href="/" class="flex items-center gap-3 shrink-0 group">
-                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-ember-600 to-amber-500 flex items-center justify-center text-xl shadow-lg shadow-ember-600/25 group-hover:scale-105 transition">🍕</div>
+                <img src="/static/logo.svg" alt="Cherry Peri Logo" class="w-10 h-10 rounded-2xl shadow-lg shadow-ember-600/25 group-hover:scale-105 transition">
                 <div>
                     <div class="font-display font-extrabold text-lg tracking-tight leading-none">CHERRY PERI</div>
                     <div class="text-[10px] font-bold uppercase tracking-[0.18em] text-ember-600 dark:text-amber-400 mt-0.5">Fast Food Kitchen</div>
