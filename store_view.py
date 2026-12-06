@@ -40,10 +40,10 @@ def render_store_html() -> str:
         .scrollbar-thin::-webkit-scrollbar { height: 5px; width: 5px; }
         .scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(168,162,158,0.35); border-radius: 999px; }
         .cat-pill.active {
-            background: linear-gradient(135deg, #e11d48, #be123c);
-            color: #fff;
+            background: linear-gradient(135deg, #facc15, #eab308);
+            color: #0c0a09;
             border-color: transparent;
-            box-shadow: 0 6px 18px rgba(225,29,72,0.35);
+            box-shadow: 0 6px 18px rgba(250,204,21,0.35);
         }
         @keyframes fadeUp {
             from { opacity: 0; transform: translateY(10px); }
@@ -55,7 +55,7 @@ def render_store_html() -> str:
 <body class="bg-cream-50 dark:bg-charcoal-950 text-stone-900 dark:text-stone-100 min-h-screen transition-colors">
 
     <!-- Top Announcement Strip -->
-    <div class="bg-gradient-to-r from-ember-700 via-ember-600 to-amber-600 text-white text-[11px] sm:text-xs font-bold py-1.5 px-4 text-center tracking-wide">
+    <div class="bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 text-charcoal-950 text-[11px] sm:text-xs font-extrabold py-1.5 px-4 text-center tracking-wide">
         🔥 FREE DELIVERY IN D.I. KHAN • ⏱️ 30–45 MINS • 📍 OPP. STYLO SHOPPING CENTER, CIRCULAR ROAD
     </div>
 
@@ -86,10 +86,10 @@ def render_store_html() -> str:
                 <button type="button" onclick="toggleTheme()" title="Toggle Light/Dark"
                         class="p-2 rounded-xl bg-white dark:bg-charcoal-900 border border-stone-200 dark:border-stone-800 text-sm hover:border-stone-400 transition">🌓</button>
                 <button type="button" onclick="openCartDrawer()"
-                        class="relative inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-gradient-to-r from-ember-600 to-ember-700 hover:from-ember-500 hover:to-ember-600 text-white font-extrabold text-sm shadow-lg shadow-ember-600/25 active:scale-95 transition">
+                        class="relative inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-gradient-to-r from-yellow-400 to-amber-500 hover:from-yellow-300 hover:to-amber-400 text-charcoal-950 font-black text-sm shadow-lg shadow-yellow-400/25 active:scale-95 transition">
                     <span>🛒</span>
                     <span>Order</span>
-                    <span id="nav-cart-count" class="px-1.5 py-0.5 text-[11px] font-black bg-amber-400 text-charcoal-950 rounded-full">0</span>
+                    <span id="nav-cart-count" class="px-1.5 py-0.5 text-[11px] font-black bg-charcoal-950 text-yellow-400 rounded-full">0</span>
                 </button>
             </div>
         </div>
@@ -103,29 +103,29 @@ def render_store_html() -> str:
         </div>
     </header>
 
-    <!-- Editorial Street-Food Hero -->
-    <section class="relative overflow-hidden bg-charcoal-950 text-white border-b border-stone-800">
-        <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(225,29,72,0.22),transparent_55%),radial-gradient(circle_at_bottom_left,rgba(245,158,11,0.14),transparent_50%)] pointer-events-none"></div>
+    <!-- Editorial Street-Food Hero (Dark Charcoal & Golden Yellow) -->
+    <section class="relative overflow-hidden bg-charcoal-950 text-white border-b border-yellow-400/20">
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(250,204,21,0.18),transparent_55%),radial-gradient(circle_at_bottom_left,rgba(220,38,38,0.14),transparent_50%)] pointer-events-none"></div>
         <div class="max-w-7xl mx-auto px-4 py-10 sm:py-14 relative grid lg:grid-cols-12 gap-8 items-center">
             <div class="lg:col-span-7 space-y-5 animate-fade-up">
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-bold">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-yellow-400/15 border border-yellow-400/35 text-yellow-300 text-xs font-bold">
+                    <span class="w-2 h-2 rounded-full bg-yellow-400 animate-pulse"></span>
                     <span>Kitchen Open Now • Instant WhatsApp & POS Sync</span>
                 </div>
                 <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.03]">
                     BOLD FLAVORS.<br>
-                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-amber-400 to-ember-500">HOT TO YOUR DOOR.</span>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-yellow-400 to-amber-500">HOT TO YOUR DOOR.</span>
                 </h1>
                 <p class="text-stone-300 text-sm sm:text-base max-w-xl leading-relaxed">
                     D.I. Khan's favorite crispy Zingers, wood-fired Tikka & Malai Boti pizzas, flaky Paratha Rolls, and 26 value Deals — prepared fresh on order.
                 </p>
                 <div class="flex flex-wrap items-center gap-3 pt-1">
                     <a href="#menu-section" onclick="selectCategory('deals')"
-                       class="px-6 py-3 rounded-2xl bg-gradient-to-r from-ember-600 to-ember-700 hover:from-ember-500 hover:to-ember-600 font-extrabold text-sm shadow-xl shadow-ember-600/30 transition active:scale-95">
+                       class="px-6 py-3 rounded-2xl bg-gradient-to-r from-yellow-400 to-amber-500 hover:from-yellow-300 hover:to-amber-400 text-charcoal-950 font-black text-sm shadow-xl shadow-yellow-400/25 transition active:scale-95">
                         🌟 Explore 26 Deals
                     </a>
                     <a href="#menu-section"
-                       class="px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 font-bold text-sm transition">
+                       class="px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-yellow-400/25 font-bold text-sm transition">
                         🍕 Browse Full Menu
                     </a>
                     <button type="button" onclick="openLocationModal()"
