@@ -2280,24 +2280,63 @@ async def process_message(phone_number: str, message_text: str, customer_name: s
                 "order_confirmed": False
             }
 
+        # Handle pending pizza size selection (Small / Medium / Large / XL)
+        pending_pizza = cart.get("pending_pizza")
+        if pending_pizza:
+            t_sz = message_text.strip().lower()
+            sz_key = None
+            if t_sz in ("s", "small", "sm"):
+                sz_key = "Small"
+            elif t_sz in ("m", "med", "medium"):
+                sz_key = "Medium"
+            elif t_sz in ("l", "lg", "large"):
+                sz_key = "Large"
+            elif t_sz in ("xl", "extra large", "extralarge"):
+                sz_key = "XL"
+            if sz_key:
+                is_sp = pending_pizza.get("is_special", False)
+                price_map = {"Small": 600, "Medium": 950, "Large": 1300, "XL": 2000} if is_sp else {"Small": 450, "Medium": 750, "Large": 1100, "XL": 1700}
+                final_name = f"{pending_pizza['base_name']} ({sz_key})"
+                final_price = price_map[sz_key]
+                final_id = f"{pending_pizza['id']}_{sz_key.lower()}"
+                existing = next((i for i in cart["items"] if i["id"] == final_id), None)
+                if existing:
+                    existing["quantity"] += 1
+                else:
+                    cart["items"].append({
+                        "id": final_id,
+                        "name": final_name,
+                        "price": final_price,
+                        "quantity": 1
+                    })
+                cart.pop("pending_pizza", None)
+                cart["step"] = "ask_upsell"
+                await save_cart(phone_number, cart)
+                history = await get_history(phone_number)
+                history.append({"role": "user", "parts": [{"text": message_text}]})
+                reply_txt = f"Aapne *{final_name}* (Rs. {final_price:,}) order kiya hai. Kya aap kuch aur add karna chahenge? 😊"
+                history.append({"role": "model", "parts": [{"text": reply_txt}]})
+                await save_history(phone_number, history)
+                return {
+                    "text": reply_txt,
+                    "send_menu_images": False,
+                    "order_confirmed": False
+                }
+
         if browsing_cat == "pizza" and choice_num in NUMBERED_PIZZAS:
             p_info = NUMBERED_PIZZAS[choice_num]
-            existing = next((i for i in cart["items"] if i["id"] == p_info["id"]), None)
-            if existing:
-                existing["quantity"] += 1
-            else:
-                cart["items"].append({
-                    "id": p_info["id"],
-                    "name": p_info["name"],
-                    "price": p_info["price"],
-                    "quantity": 1
-                })
-            cart["step"] = "ask_upsell"
+            base_name = p_info["name"].replace(" (Medium)", "")
+            is_sp = "Special" in base_name
+            cart["pending_pizza"] = {
+                "id": p_info["id"],
+                "base_name": base_name,
+                "is_special": is_sp
+            }
             cart.pop("browsing_category", None)
             await save_cart(phone_number, cart)
             history = await get_history(phone_number)
             history.append({"role": "user", "parts": [{"text": message_text}]})
-            reply_txt = f"Aapne *{p_info['name']}* order kiya hai. Kya aap kuch aur add karna chahenge? 😊"
+            reply_txt = f"Aap *{base_name}* kis size mein order karna chahenge? (Small, Medium, Large, ya XL) 😊"
             history.append({"role": "model", "parts": [{"text": reply_txt}]})
             await save_history(phone_number, history)
             return {
