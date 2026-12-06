@@ -59,7 +59,13 @@ def render_store_html() -> str:
             to { opacity: 1; transform: translateY(0); }
         }
         .animate-fade-up { animation: fadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
+        @keyframes movingY {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+        .animate-movingY { animation: movingY 3s ease-in-out infinite; }
     </style>
+    <script src="https://unpkg.com/scrollreveal"></script>
 </head>
 <body class="bg-cream-50 dark:bg-charcoal-950 text-stone-900 dark:text-stone-100 min-h-screen transition-colors">
 
@@ -144,8 +150,8 @@ def render_store_html() -> str:
                 </div>
             </div>
 
-            <!-- Featured Visual Collage -->
-            <div class="lg:col-span-5 hidden lg:grid grid-cols-2 gap-3.5">
+            <!-- Featured Visual Collage (with BurgerLandingPage movingY animation) -->
+            <div class="lg:col-span-5 hidden lg:grid grid-cols-2 gap-3.5 animate-movingY">
                 <div class="space-y-3.5">
                     <div class="relative rounded-2xl overflow-hidden border border-white/10 shadow-2xl group">
                         <img src="/static/items/b_zinger.jpg" alt="Zinger Burger" class="h-36 w-full object-cover group-hover:scale-105 transition duration-500">
@@ -166,6 +172,84 @@ def render_store_html() -> str:
                         <div class="absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-black/85 to-transparent text-xs font-extrabold">🌟 26 Value Deals</div>
                     </div>
                 </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- BurgerLandingPage Category Highlight Cards -->
+    <section id="category" class="max-w-7xl mx-auto px-4 pt-8 pb-4">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="sr-card bg-yellow-400 text-charcoal-950 rounded-2xl p-4 flex items-center gap-4 shadow-lg hover:-translate-y-1 transition">
+                <img src="/static/items/b_zinger.jpg" alt="Burgers" class="w-20 h-20 rounded-xl object-cover shadow-md shrink-0">
+                <div>
+                    <h3 class="font-display text-lg font-extrabold uppercase">Crispy Burgers</h3>
+                    <p class="text-xs font-semibold text-charcoal-900/80 mt-0.5">Zinger, Tower & Anda Shami</p>
+                    <a href="#menu-section" onclick="selectCategory('burgers')" class="inline-block mt-2 text-xs font-black underline">Order Now →</a>
+                </div>
+            </div>
+            <div class="sr-card bg-red-600 text-white rounded-2xl p-4 flex items-center gap-4 shadow-lg hover:-translate-y-1 transition">
+                <img src="/static/items/pz_sp_med.jpg" alt="Pizzas" class="w-20 h-20 rounded-xl object-cover shadow-md shrink-0">
+                <div>
+                    <h3 class="font-display text-lg font-extrabold uppercase">Special Pizzas</h3>
+                    <p class="text-xs text-white/85 mt-0.5">Tikka, Fajita & Malai Boti</p>
+                    <a href="#menu-section" onclick="selectCategory('pizza_special')" class="inline-block mt-2 text-xs font-black text-yellow-300 underline">Order Now →</a>
+                </div>
+            </div>
+            <div class="sr-card bg-emerald-600 text-white rounded-2xl p-4 flex items-center gap-4 shadow-lg hover:-translate-y-1 transition">
+                <img src="/static/items/deal_1.jpg" alt="Deals" class="w-20 h-20 rounded-xl object-cover shadow-md shrink-0">
+                <div>
+                    <h3 class="font-display text-lg font-extrabold uppercase">26 Value Deals</h3>
+                    <p class="text-xs text-white/85 mt-0.5">Combo meals for family & friends</p>
+                    <a href="#menu-section" onclick="selectCategory('deals')" class="inline-block mt-2 text-xs font-black text-yellow-300 underline">Explore Deals →</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- BurgerLandingPage Promo Banners -->
+    <section id="promo" class="max-w-7xl mx-auto px-4 py-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="sr-promo bg-charcoal-900 border border-yellow-400/20 rounded-2xl p-6 flex flex-col sm:flex-row items-center gap-5 shadow-xl">
+                <img src="/static/items/deal_4.jpg" alt="Deal Promo" class="w-28 h-28 rounded-2xl object-cover shadow-lg shrink-0 animate-movingY">
+                <div class="space-y-2 text-center sm:text-left">
+                    <span class="text-xs font-black uppercase tracking-wider text-yellow-400">🔥 Payday & Family Promo</span>
+                    <h3 class="font-display text-xl font-extrabold text-white">SAVE BIG ON 26 COMBO DEALS</h3>
+                    <p class="text-xs text-stone-400">Freshly fried Zingers, loaded fries, pizzas & chilled drinks bundled for maximum value.</p>
+                    <a href="#menu-section" onclick="selectCategory('deals')" class="inline-block text-xs font-black text-yellow-400 hover:underline">Grab a Deal →</a>
+                </div>
+            </div>
+            <div class="sr-promo bg-charcoal-900 border border-red-500/20 rounded-2xl p-6 flex flex-col sm:flex-row items-center gap-5 shadow-xl">
+                <img src="/static/items/pr_chicken.jpg" alt="Paratha Roll" class="w-28 h-28 rounded-2xl object-cover shadow-lg shrink-0 animate-movingY">
+                <div class="space-y-2 text-center sm:text-left">
+                    <span class="text-xs font-black uppercase tracking-wider text-red-400">⚡ Express Kitchen</span>
+                    <h3 class="font-display text-xl font-extrabold text-white">FREE DELIVERY IN D.I. KHAN</h3>
+                    <p class="text-xs text-stone-400">Hot Paratha Rolls, Shawarmas & Pizzas delivered to your doorstep in 30–45 minutes.</p>
+                    <a href="#menu-section" onclick="selectCategory('paratha_roll')" class="inline-block text-xs font-black text-yellow-400 hover:underline">Order Roll Now →</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- BurgerLandingPage About Section -->
+    <section id="about" class="max-w-7xl mx-auto px-4 py-8">
+        <div class="bg-white dark:bg-charcoal-900 border border-stone-200 dark:border-stone-800 rounded-3xl p-6 sm:p-8 grid lg:grid-cols-12 gap-8 items-center shadow-lg">
+            <div class="lg:col-span-5 sr-about-img">
+                <img src="/static/items/b_zinger.jpg" alt="Cherry Peri Kitchen" class="w-full h-64 sm:h-72 object-cover rounded-2xl shadow-xl">
+            </div>
+            <div class="lg:col-span-7 space-y-4 sr-about-text">
+                <span class="text-xs font-black uppercase tracking-widest text-red-600 dark:text-yellow-400">About Cherry Peri</span>
+                <h2 class="font-display text-2xl sm:text-3xl font-extrabold leading-tight">
+                    FIND FOOD AND DRINKS, ALL-IN-ONE PLACE FOR YOUR BEST TASTE.
+                </h2>
+                <p class="text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
+                    Located opposite Stylo Shopping Center on Circular Road, D.I. Khan — we prepare every burger, pizza, shawarma, and paratha roll fresh on order with 100% halal ingredients.
+                </p>
+                <ul class="grid grid-cols-2 gap-2.5 text-xs font-bold pt-1">
+                    <li class="flex items-center gap-2"><span class="text-yellow-500">✔</span> Best Price in D.I. Khan</li>
+                    <li class="flex items-center gap-2"><span class="text-yellow-500">✔</span> Fresh Ingredients Daily</li>
+                    <li class="flex items-center gap-2"><span class="text-yellow-500">✔</span> 100% Halal Kitchen</li>
+                    <li class="flex items-center gap-2"><span class="text-yellow-500">✔</span> Fast Doorstep Delivery</li>
+                </ul>
             </div>
         </div>
     </section>
@@ -206,6 +290,62 @@ def render_store_html() -> str:
             <div class="col-span-full py-16 text-center text-stone-400 text-sm">Loading menu...</div>
         </div>
     </main>
+
+    <!-- BurgerLandingPage Customer Reviews -->
+    <section id="review" class="bg-stone-100 dark:bg-charcoal-900/70 border-y border-stone-200 dark:border-stone-800 py-10">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="text-center max-w-lg mx-auto mb-7">
+                <h2 class="font-display text-2xl sm:text-3xl font-extrabold uppercase">Customer Reviews</h2>
+                <p class="text-xs text-stone-500 dark:text-stone-400 mt-1">What food lovers in D.I. Khan say about Cherry Peri</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="sr-review bg-white dark:bg-charcoal-950 border border-stone-200 dark:border-stone-800 rounded-2xl p-5 space-y-3 shadow">
+                    <p class="text-xs text-stone-600 dark:text-stone-300 leading-relaxed">"Best Zinger Burger and Malai Boti Pizza in D.I. Khan! Always arrives hot and crispy."</p>
+                    <div class="flex items-center justify-between pt-2 border-t border-stone-100 dark:border-stone-800">
+                        <div>
+                            <p class="text-xs font-extrabold">Hamza Khan</p>
+                            <p class="text-[11px] text-stone-400">Circular Road</p>
+                        </div>
+                        <span class="text-yellow-400 text-xs">★★★★★</span>
+                    </div>
+                </div>
+                <div class="sr-review bg-white dark:bg-charcoal-950 border border-stone-200 dark:border-stone-800 rounded-2xl p-5 space-y-3 shadow">
+                    <p class="text-xs text-stone-600 dark:text-stone-300 leading-relaxed">"The 26 Deals are super pocket-friendly for family dinners. Delivery was under 35 minutes!"</p>
+                    <div class="flex items-center justify-between pt-2 border-t border-stone-100 dark:border-stone-800">
+                        <div>
+                            <p class="text-xs font-extrabold">Ayesha Tariq</p>
+                            <p class="text-[11px] text-stone-400">Cantt, D.I. Khan</p>
+                        </div>
+                        <span class="text-yellow-400 text-xs">★★★★★</span>
+                    </div>
+                </div>
+                <div class="sr-review bg-white dark:bg-charcoal-950 border border-stone-200 dark:border-stone-800 rounded-2xl p-5 space-y-3 shadow">
+                    <p class="text-xs text-stone-600 dark:text-stone-300 leading-relaxed">"Paratha Rolls and Loaded Fries are 10/10. Ordering directly from the website is super smooth."</p>
+                    <div class="flex items-center justify-between pt-2 border-t border-stone-100 dark:border-stone-800">
+                        <div>
+                            <p class="text-xs font-extrabold">Bilal Ahmad</p>
+                            <p class="text-[11px] text-stone-400">Topanwala</p>
+                        </div>
+                        <span class="text-yellow-400 text-xs">★★★★★</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- BurgerLandingPage Golden-Yellow Contact / Order CTA -->
+    <section id="contact" class="bg-yellow-400 text-charcoal-950 py-8">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div>
+                <h2 class="font-display text-2xl font-extrabold uppercase">Hungry? Order Fresh Now!</h2>
+                <p class="text-xs font-bold text-charcoal-900/80 mt-0.5">Call 0332-7247289 or order online for instant kitchen dispatch.</p>
+            </div>
+            <div class="flex items-center gap-3">
+                <a href="#menu-section" class="px-5 py-2.5 rounded-xl bg-charcoal-950 text-yellow-400 font-black text-xs shadow-lg">Order Online</a>
+                <a href="tel:03327247289" class="px-5 py-2.5 rounded-xl bg-red-600 text-white font-black text-xs shadow-lg">📞 Call Kitchen</a>
+            </div>
+        </div>
+    </section>
 
     <!-- Footer -->
     <footer class="mt-14 border-t border-stone-200 dark:border-stone-800 bg-white dark:bg-charcoal-900 pt-8 pb-24 sm:pb-8 text-center text-xs text-stone-500 dark:text-stone-400">
@@ -812,6 +952,14 @@ def render_store_html() -> str:
         renderCart();
         if (isMobileDevice() && !sessionStorage.getItem('loc_prompted')) {
             setTimeout(openLocationModal, 600);
+        }
+        if (typeof ScrollReveal !== 'undefined') {
+            const sr = ScrollReveal({ origin: 'top', distance: '40px', duration: 1200, delay: 150 });
+            sr.reveal('.sr-card', { interval: 120 });
+            sr.reveal('.sr-promo', { origin: 'left', interval: 150 });
+            sr.reveal('.sr-about-img', { origin: 'bottom' });
+            sr.reveal('.sr-about-text', { origin: 'top' });
+            sr.reveal('.sr-review', { interval: 120 });
         }
     </script>
 </body>
