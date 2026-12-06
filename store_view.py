@@ -159,7 +159,7 @@ def render_store_html() -> str:
             <div class="lg:col-span-5 flex justify-center">
                 <div class="relative w-72 h-72 sm:w-80 sm:h-80 lg:w-96 lg:h-96 animate-movingY">
                     <div class="absolute inset-4 rounded-full bg-yellow-400/20 blur-2xl"></div>
-                    <img src="/static/items/b_zinger.jpg" alt="Cherry Peri Crispy Zinger"
+                    <img src="/static/items/pz_sp_med.jpg" alt="Cherry Peri Special Pizza"
                          class="relative w-full h-full object-cover rounded-3xl border-2 border-yellow-400/30 shadow-2xl">
                 </div>
             </div>
@@ -224,7 +224,7 @@ def render_store_html() -> str:
     <section id="about" class="max-w-7xl mx-auto px-4 py-8">
         <div class="bg-white dark:bg-charcoal-900 border border-stone-200 dark:border-stone-800 rounded-3xl p-6 sm:p-8 grid lg:grid-cols-12 gap-8 items-center shadow-lg">
             <div class="lg:col-span-5 sr-about-img">
-                <img src="/static/items/b_zinger.jpg" alt="Cherry Peri Kitchen" class="w-full h-64 sm:h-72 object-cover rounded-2xl shadow-xl">
+                <img src="/static/items/deal_1.jpg" alt="Cherry Peri Kitchen" class="w-full h-64 sm:h-72 object-cover rounded-2xl shadow-xl">
             </div>
             <div class="lg:col-span-7 space-y-4 sr-about-text">
                 <span class="text-xs font-black uppercase tracking-widest text-red-600 dark:text-yellow-400">About Cherry Peri</span>
