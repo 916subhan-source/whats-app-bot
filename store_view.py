@@ -155,12 +155,23 @@ def render_store_html() -> str:
                 </div>
             </div>
 
-            <!-- Single Clean Floating Hero Visual (BurgerLandingPage style) -->
-            <div class="lg:col-span-5 flex justify-center">
-                <div class="relative w-72 h-72 sm:w-80 sm:h-80 lg:w-96 lg:h-96 animate-movingY">
-                    <div class="absolute inset-4 rounded-full bg-yellow-400/20 blur-2xl"></div>
-                    <img src="/static/items/pz_sp_med.jpg" alt="Cherry Peri Special Pizza"
-                         class="relative w-full h-full object-cover rounded-3xl border-2 border-yellow-400/30 shadow-2xl">
+            <!-- 4-Item Floating Hero Grid -->
+            <div class="lg:col-span-5 grid grid-cols-2 gap-3.5 animate-movingY">
+                <div class="relative rounded-2xl overflow-hidden border border-yellow-400/25 shadow-2xl group">
+                    <img src="/static/items/pz_sp_med.jpg" alt="Special Pizza" class="h-36 sm:h-44 w-full object-cover group-hover:scale-105 transition duration-500">
+                    <div class="absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-black/85 to-transparent text-xs font-extrabold">🍕 Special Pizzas</div>
+                </div>
+                <div class="relative rounded-2xl overflow-hidden border border-yellow-400/25 shadow-2xl group mt-4">
+                    <img src="/static/items/deal_1.jpg" alt="Value Deals" class="h-36 sm:h-44 w-full object-cover group-hover:scale-105 transition duration-500">
+                    <div class="absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-black/85 to-transparent text-xs font-extrabold">🌟 26 Value Deals</div>
+                </div>
+                <div class="relative rounded-2xl overflow-hidden border border-yellow-400/25 shadow-2xl group">
+                    <img src="/static/items/pr_chicken.jpg" alt="Paratha Roll" class="h-36 sm:h-44 w-full object-cover group-hover:scale-105 transition duration-500">
+                    <div class="absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-black/85 to-transparent text-xs font-extrabold">🌯 Paratha Rolls</div>
+                </div>
+                <div class="relative rounded-2xl overflow-hidden border border-yellow-400/25 shadow-2xl group mt-4">
+                    <img src="/static/items/sh_chicken.jpg" alt="Chicken Shawarma" class="h-36 sm:h-44 w-full object-cover group-hover:scale-105 transition duration-500">
+                    <div class="absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-black/85 to-transparent text-xs font-extrabold">🌯 Chicken Shawarma</div>
                 </div>
             </div>
         </div>
