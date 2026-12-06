@@ -45,6 +45,15 @@ def render_store_html() -> str:
             border-color: transparent;
             box-shadow: 0 6px 18px rgba(250,204,21,0.35);
         }
+        .cherry-pattern {
+            background-color: #eab308;
+            background-image: url('/static/pattern.svg');
+            background-size: 220px 220px;
+        }
+        .cherry-pattern-dark {
+            background-image: url('/static/pattern.svg');
+            background-size: 220px 220px;
+        }
         @keyframes fadeUp {
             from { opacity: 0; transform: translateY(10px); }
             to { opacity: 1; transform: translateY(0); }
@@ -103,33 +112,33 @@ def render_store_html() -> str:
         </div>
     </header>
 
-    <!-- Editorial Street-Food Hero (Dark Charcoal & Golden Yellow) -->
-    <section class="relative overflow-hidden bg-charcoal-950 text-white border-b border-yellow-400/20">
-        <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(250,204,21,0.18),transparent_55%),radial-gradient(circle_at_bottom_left,rgba(220,38,38,0.14),transparent_50%)] pointer-events-none"></div>
+    <!-- Editorial Street-Food Hero (Cherry Peri Golden Doodle Pattern + Crimson & Charcoal) -->
+    <section class="relative overflow-hidden cherry-pattern text-charcoal-950 border-b-4 border-red-600">
+        <div class="absolute inset-0 bg-gradient-to-br from-yellow-300/60 via-transparent to-amber-500/70 pointer-events-none"></div>
         <div class="max-w-7xl mx-auto px-4 py-10 sm:py-14 relative grid lg:grid-cols-12 gap-8 items-center">
             <div class="lg:col-span-7 space-y-5 animate-fade-up">
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-yellow-400/15 border border-yellow-400/35 text-yellow-300 text-xs font-bold">
-                    <span class="w-2 h-2 rounded-full bg-yellow-400 animate-pulse"></span>
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-charcoal-950 text-yellow-400 text-xs font-extrabold shadow-lg">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                     <span>Kitchen Open Now • Instant WhatsApp & POS Sync</span>
                 </div>
-                <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.03]">
-                    BOLD FLAVORS.<br>
-                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-yellow-400 to-amber-500">HOT TO YOUR DOOR.</span>
+                <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.03] drop-shadow-sm">
+                    <span class="text-charcoal-950">BOLD FLAVORS.</span><br>
+                    <span class="inline-block px-3 py-1 mt-1 rounded-2xl bg-red-600 text-white shadow-xl shadow-red-700/30">HOT TO YOUR DOOR.</span>
                 </h1>
-                <p class="text-stone-300 text-sm sm:text-base max-w-xl leading-relaxed">
+                <p class="text-charcoal-900 font-semibold text-sm sm:text-base max-w-xl leading-relaxed bg-yellow-300/75 backdrop-blur-sm px-4 py-2.5 rounded-2xl border border-charcoal-950/10">
                     D.I. Khan's favorite crispy Zingers, wood-fired Tikka & Malai Boti pizzas, flaky Paratha Rolls, and 26 value Deals — prepared fresh on order.
                 </p>
                 <div class="flex flex-wrap items-center gap-3 pt-1">
                     <a href="#menu-section" onclick="selectCategory('deals')"
-                       class="px-6 py-3 rounded-2xl bg-gradient-to-r from-yellow-400 to-amber-500 hover:from-yellow-300 hover:to-amber-400 text-charcoal-950 font-black text-sm shadow-xl shadow-yellow-400/25 transition active:scale-95">
+                       class="px-6 py-3 rounded-2xl bg-red-600 hover:bg-red-700 text-white font-black text-sm shadow-xl shadow-red-700/30 transition active:scale-95">
                         🌟 Explore 26 Deals
                     </a>
                     <a href="#menu-section"
-                       class="px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-yellow-400/25 font-bold text-sm transition">
+                       class="px-5 py-3 rounded-2xl bg-charcoal-950 hover:bg-charcoal-900 text-yellow-400 font-extrabold text-sm shadow-lg transition">
                         🍕 Browse Full Menu
                     </a>
                     <button type="button" onclick="openLocationModal()"
-                            class="px-4 py-3 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/30 text-emerald-300 font-bold text-xs transition">
+                            class="px-4 py-3 rounded-2xl bg-white/90 hover:bg-white text-charcoal-950 border border-charcoal-950/15 font-extrabold text-xs shadow transition">
                         📍 Pin Live GPS
                     </button>
                 </div>

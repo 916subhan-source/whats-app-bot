@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+  <g fill="none" stroke="#1c1917" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.16">
+    <!-- Pizza slice -->
+    <path d="M22 24 L54 34 L34 62 Z"/>
+    <circle cx="34" cy="36" r="2.5"/>
+    <circle cx="42" cy="42" r="2"/>
+    <path d="M20 22 Q38 14 56 32"/>
+    <!-- Burger -->
+    <path d="M98 38 C98 24, 134 24, 134 38 Z"/>
+    <path d="M95 43 Q104 47 112 43 T137 43"/>
+    <rect x="97" y="47" width="38" height="6" rx="3"/>
+    <path d="M98 56 H134 C134 62, 98 62, 98 56 Z"/>
+    <!-- Fries -->
+    <path d="M174 34 L179 62 H203 L208 34 Z"/>
+    <path d="M180 34 V20 M187 34 V16 M194 34 V19 M201 34 V22"/>
+    <!-- Chili -->
+    <path d="M36 105 C42 95, 56 96, 58 106 C56 120, 42 132, 26 134 C34 126, 34 114, 36 105 Z"/>
+    <path d="M48 97 Q52 90 58 90"/>
+    <!-- Cherries -->
+    <circle cx="106" cy="126" r="8"/>
+    <circle cx="124" cy="122" r="8"/>
+    <path d="M106 118 Q112 98 122 92 Q122 104 124 114"/>
+    <!-- Wrap / Roll -->
+    <path d="M168 102 L206 88 L214 104 L176 118 Z"/>
+    <path d="M172 108 L182 104 M186 102 L196 98"/>
+    <!-- Drumstick -->
+    <path d="M36 176 C48 166, 66 174, 60 188 C55 198, 42 198, 34 190 L22 202"/>
+    <circle cx="19" cy="204" r="3"/>
+    <circle cx="24" cy="207" r="3"/>
+    <!-- Soda cup -->
+    <path d="M104 176 H128 L124 210 H108 Z"/>
+    <path d="M101 176 H131 M116 176 V162 L124 158"/>
+    <!-- Leaf / Star -->
+    <path d="M188 172 L193 182 L204 184 L196 192 L198 203 L188 197 L178 203 L180 192 L172 184 L183 182 Z"/>
+  </g>
+</svg>
