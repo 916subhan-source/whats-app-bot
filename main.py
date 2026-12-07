@@ -413,6 +413,12 @@ async def handle_incoming_messages(data: dict):
             else:
                 from_number = remote_jid.split("@")[0]
 
+            # Ignore specific personal/excluded numbers
+            clean_num = "".join(ch for ch in from_number if ch.isdigit())
+            if clean_num in {"923006450300", "03006450300", "3006450300"}:
+                print(f"[IGNORED] Skipping message from {from_number}")
+                return
+
             msg_id = key.get("id")
             if _is_duplicate_msg(msg_id):
                 print(f"[DEDUP] Ignoring duplicate Evolution msg_id={msg_id}")
@@ -869,8 +875,6 @@ async def verify_webhook(
 
 @app.post("/webhook", summary="WhatsApp Incoming Message Webhook")
 async def receive_webhook(request: Request):
-    if time.time() < 1796649825:  # Paused for 2 hours until 2026-12-07T13:23:45Z
-        return JSONResponse(content={"status": "paused"}, status_code=200)
     data = await request.json()
     # Process incoming message directly so serverless functions (e.g. Vercel) don't freeze before completion
     await handle_incoming_messages(data)
