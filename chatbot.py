@@ -1822,7 +1822,7 @@ async def generate_human_fallback(phone_number: str, message_text: str, customer
             "order_confirmed": False
         }
 
-    # E. Helpful Clarifications for Vague Requests
+    # E. Helpful Clarifications for Vague Requests (All Menu Categories)
     if "burger" in text:
         cart["browsing_category"] = "burger"
         await save_cart(phone_number, cart)
@@ -1835,6 +1835,26 @@ async def generate_human_fallback(phone_number: str, message_text: str, customer
         cart["browsing_category"] = "pizza"
         await save_cart(phone_number, cart)
         return PIZZA_MENU_TEXT
+
+    cat_map = [
+        (["wing", "wings", "nugget", "nuggets"], "wings_nuggets", "Wings & Nuggets", "🍗"),
+        (["fries", "fry", "loaded fries", "chips"], "fries", "Fries", "🍟"),
+        (["wrap", "wraps"], "wraps", "Wraps", "🌯"),
+        (["paratha", "roll", "rolls"], "paratha_roll", "Paratha Rolls", "🌯"),
+        (["pasta", "macaroni"], "pasta", "Pasta", "🍝"),
+        (["sandwich", "sandwiches", "club"], "sandwich", "Sandwiches", "🥪"),
+    ]
+    for kws, cat_key, label, emoji in cat_map:
+        if any(k in text for k in kws):
+            cat_items = MENU.get(cat_key, {}).get("items", [])
+            if cat_items:
+                lines = [f"Aapko kaunsa *{label}* chahiye? Humare paas yeh options dastiyab hain: {emoji}\n"]
+                for idx, it in enumerate(cat_items, 1):
+                    lines.append(f"{idx}️⃣ {it['name']} — Rs. {it['price']:,}")
+                lines.append("\nApna pasandida item naam likh kar order karein! 😊")
+                cart["browsing_category"] = cat_key
+                await save_cart(phone_number, cart)
+                return "\n".join(lines)
 
     # 8. Friendly Natural Fallback (5 to 10 words)
     return f"Jee {customer_name}, batayein aapke liye kya bhejwain?"
