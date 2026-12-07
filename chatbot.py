@@ -1121,7 +1121,7 @@ async def generate_human_fallback(phone_number: str, message_text: str, customer
     if cart.get("step") == "ask_upsell" and cart.get("items"):
         c_name, c_addr = extract_name_and_address(text)
         has_any_addr = bool(c_addr) or has_explicit_address or is_takeaway_text(text)
-        if is_negative_or_done(text) and has_any_addr:
+        if is_negative_or_done(text) and has_any_addr and not re.search(r"\bdeal\b", text):
             items_summary = ", ".join([f"{i['name']}" for i in cart.get("items", [])])
             _, _, total = format_cart_summary(cart)
             if is_takeaway_text(text):
@@ -1246,7 +1246,7 @@ async def generate_human_fallback(phone_number: str, message_text: str, customer
 
     # 0B. Check if customer is responding to Upsell: "Kya aap kuch aur add karna chahenge? 😊"
     if cart.get("step") == "ask_upsell" and cart.get("items"):
-        if is_negative_or_done(text):
+        if is_negative_or_done(text) and not re.search(r"\bdeal\b", text):
             cart["step"] = "ask_type_and_addr"
             await save_cart(phone_number, cart)
             return "Kya aapka order delivery ya takeaway hai? Aur apna naam aur address bata dein please? 📍"
@@ -1838,7 +1838,7 @@ async def generate_human_fallback(phone_number: str, message_text: str, customer
 
     cat_map = [
         (["wing", "wings", "nugget", "nuggets"], "wings_nuggets", "Wings & Nuggets", "🍗"),
-        (["fries", "fry", "loaded fries", "chips"], "fries", "Fries", "🍟"),
+        (["fries", "freis", "friez", "fris", "fry", "loaded fries", "chips"], "fries", "Fries", "🍟"),
         (["wrap", "wraps"], "wraps", "Wraps", "🌯"),
         (["paratha", "roll", "rolls"], "paratha_roll", "Paratha Rolls", "🌯"),
         (["pasta", "macaroni"], "pasta", "Pasta", "🍝"),
