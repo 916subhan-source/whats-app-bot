@@ -2345,6 +2345,27 @@ async def process_message(phone_number: str, message_text: str, customer_name: s
                 "order_confirmed": False
             }
 
+    # 0d-wrap. Fast-path: Wraps Menu Inquiry (<0.01s)
+    wrap_req_words = ["wrap", "wraps", "wrap chahiye", "wrap menu", "wrap list", "wraps menu", "wrap dikhao"]
+    if any(clean_text == w or clean_text.startswith(f"{w} ") or clean_text.endswith(f" {w}") for w in wrap_req_words) and not any(x in clean_text for x in ["zinger wrap", "tikka wrap", "malai", "behari", "bihari", "fajita"]):
+        wraps_items = MENU.get("wraps", {}).get("items", [])
+        lines = ["Aapko kaunsa *Wrap* chahiye? Humare paas yeh options dastiyab hain: 🌯\n"]
+        for idx, it in enumerate(wraps_items, 1):
+            lines.append(f"{idx}️⃣ {it['name']} — Rs. {it['price']:,}")
+        lines.append("\nApna pasandida wrap naam ya number likh kar order karein! 😊")
+        wrap_menu_txt = "\n".join(lines)
+        cart["browsing_category"] = "wraps"
+        await save_cart(phone_number, cart)
+        history = await get_history(phone_number)
+        history.append({"role": "user", "parts": [{"text": message_text}]})
+        history.append({"role": "model", "parts": [{"text": wrap_menu_txt}]})
+        await save_history(phone_number, history)
+        return {
+            "text": wrap_menu_txt,
+            "send_menu_images": False,
+            "order_confirmed": False
+        }
+
     # 0e. Fast-path: Burger Menu Inquiry (<0.01s)
     burger_req_words = [
         "burger", "burgers", "burger chahiye", "burger chiye", "burgers chahiye",
