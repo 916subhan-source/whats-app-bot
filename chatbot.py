@@ -1831,7 +1831,7 @@ async def generate_human_fallback(phone_number: str, message_text: str, customer
         cart["browsing_category"] = "shawarma"
         await save_cart(phone_number, cart)
         return SHAWARMA_MENU_TEXT
-    if "pizza" in text:
+    if "pizza" in text and "pizza burger" not in text:
         cart["browsing_category"] = "pizza"
         await save_cart(phone_number, cart)
         return PIZZA_MENU_TEXT
