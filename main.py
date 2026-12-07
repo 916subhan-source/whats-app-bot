@@ -869,6 +869,8 @@ async def verify_webhook(
 
 @app.post("/webhook", summary="WhatsApp Incoming Message Webhook")
 async def receive_webhook(request: Request):
+    if time.time() < 1796649825:  # Paused for 2 hours until 2026-12-07T13:23:45Z
+        return JSONResponse(content={"status": "paused"}, status_code=200)
     data = await request.json()
     # Process incoming message directly so serverless functions (e.g. Vercel) don't freeze before completion
     await handle_incoming_messages(data)
