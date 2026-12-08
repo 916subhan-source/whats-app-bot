@@ -1822,19 +1822,24 @@ async def generate_human_fallback(phone_number: str, message_text: str, customer
             "order_confirmed": False
         }
 
-    # E. Helpful Clarifications for Vague Requests (All Menu Categories)
-    if "burger" in text:
-        cart["browsing_category"] = "burger"
-        await save_cart(phone_number, cart)
-        return BURGER_MENU_TEXT
-    if "shawarma" in text or "shwarma" in text:
-        cart["browsing_category"] = "shawarma"
-        await save_cart(phone_number, cart)
-        return SHAWARMA_MENU_TEXT
-    if "pizza" in text and "pizza burger" not in text:
-        cart["browsing_category"] = "pizza"
-        await save_cart(phone_number, cart)
-        return PIZZA_MENU_TEXT
+    # E. Helpful Clarifications for Vague Requests (only for short/vague inquiries, not multi-item orders)
+    has_specific_item_or_size = any(w in text for w in [
+        "zinger", "anda shami", "shami", "fajita", "tikka", "malai", "tandoori", "bihari",
+        "large", "small", "medium", "xl", "deal", " aur ", " and ", "1 ", "2 ", "3 "
+    ])
+    if not has_specific_item_or_size and len(text.split()) <= 5:
+        if "burger" in text:
+            cart["browsing_category"] = "burger"
+            await save_cart(phone_number, cart)
+            return BURGER_MENU_TEXT
+        if "shawarma" in text or "shwarma" in text:
+            cart["browsing_category"] = "shawarma"
+            await save_cart(phone_number, cart)
+            return SHAWARMA_MENU_TEXT
+        if "pizza" in text and "pizza burger" not in text:
+            cart["browsing_category"] = "pizza"
+            await save_cart(phone_number, cart)
+            return PIZZA_MENU_TEXT
 
     cat_map = [
         (["wing", "wings", "nugget", "nuggets"], "wings_nuggets", "Wings & Nuggets", "🍗"),
