@@ -90,8 +90,8 @@ async def get_cart(phone_number: str) -> dict:
         return cart
 
     # Auto-expire abandoned carts after 30 minutes of inactivity
-    updated_at = cart.get("updated_at", 0)
-    if cart.get("items") and updated_at and (now - updated_at > 1800):
+    updated_at = cart.get("updated_at", 0) or 0
+    if cart.get("items") and (now - updated_at > 1800):
         print(f"[CART EXPIRED] Expired stale cart for {phone_number} (>30m inactive).")
         cart = {"items": [], "address": None, "awaiting_address": False, "updated_at": now}
         await set_kv(f"cart_{phone_number}", cart)
