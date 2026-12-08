@@ -1117,6 +1117,60 @@ async def generate_human_fallback(phone_number: str, message_text: str, customer
     has_explicit_address = any(k in text for k in ADDRESS_KEYWORDS_EARLY) or bool(re.search(r"\b(?:on|pe|par|near)\s+[a-z0-9]", text))
 
     # 0B. Check if customer is responding to Upsell: "Kya aap kuch aur add karna chahenge? 😊"
+    # 0A-remove. Handle item removal & optional replacement (e.g. "double anda burger nahi chahiye 2 anda shami burger chahiye")
+    if cart.get("items") and any(p in text for p in ["nahi chahiye", "nhi chahiye", "hatao", "hata dein", "remove ", "nikal dein"]):
+        rem_clause = text
+        add_clause = ""
+        for sep in ["nahi chahiye", "nhi chahiye", "hatao", "hata dein", "nikal dein"]:
+            if sep in text:
+                parts = text.split(sep, 1)
+                rem_clause = parts[0].strip()
+                add_clause = parts[1].strip()
+                break
+        if rem_clause.startswith("remove "):
+            rem_clause = rem_clause[7:].strip()
+
+        removed_names = []
+        kept_items = []
+        rem_words = [w for w in re.findall(r"[a-z0-9]+", rem_clause) if len(w) > 2 and w not in ("burger", "pizza", "wali", "wala", "item", "mein", "special", "regular")]
+        for it in cart["items"]:
+            it_low = it["name"].lower()
+            if rem_words and sum(1 for w in rem_words if w in it_low) >= max(1, len(rem_words) // 2):
+                removed_names.append(it["name"])
+            else:
+                kept_items.append(it)
+
+        if removed_names:
+            cart["items"] = kept_items
+            added_msg = ""
+            if add_clause and any(w in add_clause for w in ["chahiye", "chiye", "shami", "shmai", "zinger", "pizza", "deal", "burger", "shawarma", "roll", "wrap", "fries"]):
+                qty_m = re.search(r"\b(\d+)\b", add_clause)
+                qty = int(qty_m.group(1)) if qty_m else (2 if re.search(r"\b(?:do|two)\b", add_clause) else 1)
+                is_sp = "special" in add_clause or "sp" in add_clause.split()
+                new_item = None
+                if "shami" in add_clause or "shmai" in add_clause:
+                    p = 150 if is_sp else 200
+                    lbl = "Special" if is_sp else "Regular"
+                    new_item = {"id": "b_anda_shami", "name": f"Anda Shami Burger ({lbl})", "price": p, "quantity": qty}
+                elif "zinger" in add_clause:
+                    p = 270 if is_sp else 350
+                    lbl = "Special" if is_sp else "Regular"
+                    new_item = {"id": "b_zinger", "name": f"Zinger Burger ({lbl})", "price": p, "quantity": qty}
+                if new_item:
+                    existing = next((i for i in cart["items"] if i["name"] == new_item["name"]), None)
+                    if existing:
+                        existing["quantity"] += qty
+                    else:
+                        cart["items"].append(new_item)
+                    added_msg = f" aur *{qty}x {new_item['name']}* add kar diya hai"
+
+            await save_cart(phone_number, cart)
+            _, _, total = format_cart_summary(cart)
+            if cart["items"]:
+                summary_str = ", ".join([f"{i['quantity']}x {i['name']}" for i in cart["items"]])
+                return f"*{', '.join(removed_names)}* cart se remove kar diya hai{added_msg}. ✅\nAb aapka cart: *{summary_str}* (Total Rs. {total:,}). Kya aap kuch aur add karna chahenge? 😊"
+            return f"*{', '.join(removed_names)}* cart se remove kar diya hai. ✅ Ab aap kya order karna chahenge? 😊"
+
     # (Must check BEFORE the confirmation block so "nahi" doesn't get treated as a cancel)
     if cart.get("step") == "ask_upsell" and cart.get("items"):
         c_name, c_addr = extract_name_and_address(text)
