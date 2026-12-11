@@ -2099,6 +2099,16 @@ async def process_message(phone_number: str, message_text: str, customer_name: s
             "order_confirmed": False
         }
 
+    # 0a-menu. Fast-path: Menu / "Khane mein kya kya hai" inquiries (text or voice)
+    menu_phrases = {"menu", "manu", "mainue", "menu bhejo", "menu bhej dein", "menu dikhao", "khane mein kya kya hai", "khane me kya kya hai", "kya kya hai", "مینو", "مینو بھیجو", "کھانے میں کیا کیا ہے"}
+    if clean_text in menu_phrases or any(p in clean_text for p in ("menu bhejo", "menu dikhao", "khane mein kya", "khane me kya", "مینو", "کھانے میں کیا")):
+        clean_rname = RESTAURANT_INFO["name"].replace("🍕", "").strip()
+        return {
+            "text": f"Yeh raha *{clean_rname}* ka official menu card! 🍕🍔\nAapko kya order karna hai? (Deals, Pizza, Burger, Shawarma, Paratha Roll, Wraps, Fries, Wings)",
+            "send_menu_images": True,
+            "order_confirmed": False
+        }
+
     # 0b. Fast-path: Instant Order Confirmation (<0.01s) — only when cart actually has items & address
     confirm_words = {"yes", "haan", "han", "confirm", "ok", "theek hai", "theek hy", "done", "bhej do", "bhej dein", "kar do", "kar dein", "ji haan", "jee haan"}
     cart = await get_cart(phone_number)
