@@ -179,6 +179,9 @@ def render_pos_html() -> str:
                         <span class="bg-rose-500/10 text-rose-600 dark:text-rose-400 text-[11px] px-2.5 py-0.5 rounded-full font-extrabold border border-rose-500/20 tracking-wide">
                             POS & SALES
                         </span>
+                        <span id="pos-sync-badge" class="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[11px] px-2.5 py-0.5 rounded-full font-bold border border-emerald-500/25 tracking-wide">
+                            🟢 Online - Live Sync
+                        </span>
                     </div>
                     <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Opp. Stylo, Circular Road, Dera Ismail Khan</p>
                 </div>
@@ -2317,5 +2320,33 @@ ${order.items_list || order.slip || ''}
             <div id="variant-modal-options" class="p-3.5 space-y-2"></div>
         </div>
     </div>
+    <script>
+        async function pollSyncStatus() {
+            const badge = document.getElementById('pos-sync-badge');
+            if (!badge) return;
+            try {
+                const res = await fetch('/api/sync/status');
+                if (!res.ok) throw new Error('cloud');
+                const data = await res.json();
+                if (data.online) {
+                    badge.className = 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[11px] px-2.5 py-0.5 rounded-full font-bold border border-emerald-500/25 tracking-wide';
+                    badge.innerText = data.pending_sync > 0 ? `🟢 Online (Syncing ${data.pending_sync})` : '🟢 Online - Live Sync';
+                } else {
+                    badge.className = 'bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[11px] px-2.5 py-0.5 rounded-full font-bold border border-amber-500/25 tracking-wide';
+                    badge.innerText = data.pending_sync > 0 ? `🟡 Offline Mode (${data.pending_sync} queued)` : '🟡 Offline Mode';
+                }
+            } catch (e) {
+                if (navigator.onLine) {
+                    badge.className = 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[11px] px-2.5 py-0.5 rounded-full font-bold border border-emerald-500/25 tracking-wide';
+                    badge.innerText = '🟢 Online - Live Sync';
+                } else {
+                    badge.className = 'bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[11px] px-2.5 py-0.5 rounded-full font-bold border border-amber-500/25 tracking-wide';
+                    badge.innerText = '🟡 Offline Mode';
+                }
+            }
+        }
+        pollSyncStatus();
+        setInterval(pollSyncStatus, 5000);
+    </script>
 </body>
 </html>"""
