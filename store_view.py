@@ -123,9 +123,10 @@ def render_store_html() -> str:
         </div>
     </header>
 
-    <!-- Editorial Street-Food Hero (Sleek Dark Charcoal & Golden Yellow) -->
+    <!-- Editorial Street-Food Hero (Sleek Dark Charcoal & Golden Yellow + Solar Flare Glow) -->
     <section class="relative overflow-hidden bg-charcoal-950 text-white border-b border-stone-800">
-        <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(250,204,21,0.16),transparent_55%),radial-gradient(circle_at_bottom_left,rgba(220,38,38,0.12),transparent_50%)] pointer-events-none"></div>
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(250,204,21,0.20),transparent_55%),radial-gradient(circle_at_bottom_left,rgba(220,38,38,0.16),transparent_50%)] pointer-events-none animate-pulse"></div>
+        <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full border border-yellow-400/20 blur-xl bg-amber-500/10 pointer-events-none animate-movingY"></div>
         <div class="max-w-7xl mx-auto px-4 py-10 sm:py-16 relative grid lg:grid-cols-12 gap-8 items-center">
             <div class="lg:col-span-7 space-y-5 animate-fade-up">
                 <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-yellow-400/10 border border-yellow-400/25 text-yellow-300 text-xs font-bold">
