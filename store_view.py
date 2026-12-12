@@ -33,6 +33,14 @@ def render_store_html() -> str:
                 }
             }
         };
+        if (typeof Lenis !== 'undefined') {
+            const lenis = new Lenis({ duration: 1.1, smoothWheel: true });
+            function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+            requestAnimationFrame(raf);
+        }
+        if (typeof gsap !== 'undefined') {
+            gsap.from('header', { y: -18, opacity: 0, duration: 0.5, ease: 'power3.out' });
+        }
     </script>
     <style>
         body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
@@ -66,6 +74,8 @@ def render_store_html() -> str:
         .animate-movingY { animation: movingY 3s ease-in-out infinite; }
     </style>
     <script src="https://unpkg.com/scrollreveal"></script>
+    <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 </head>
 <body class="bg-cream-50 dark:bg-charcoal-950 text-stone-900 dark:text-stone-100 min-h-screen transition-colors">
 
@@ -956,6 +966,14 @@ def render_store_html() -> str:
             sr.reveal('.sr-about-img', { origin: 'bottom' });
             sr.reveal('.sr-about-text', { origin: 'top' });
             sr.reveal('.sr-review', { interval: 120 });
+        }
+        if (typeof Lenis !== 'undefined') {
+            const lenis = new Lenis({ duration: 1.1, smoothWheel: true });
+            function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+            requestAnimationFrame(raf);
+        }
+        if (typeof gsap !== 'undefined') {
+            gsap.from('header', { y: -18, opacity: 0, duration: 0.5, ease: 'power3.out' });
         }
     </script>
 </body>
