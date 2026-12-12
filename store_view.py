@@ -7,7 +7,7 @@ live GPS auto-detect modal, 86 per-item photos, variant quick-pick, and WhatsApp
 
 def render_store_html() -> str:
     return r"""<!DOCTYPE html>
-<html lang="en" class="dark scroll-smooth">
+<html lang="en" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -33,13 +33,8 @@ def render_store_html() -> str:
                 }
             }
         };
-        if (typeof Lenis !== 'undefined') {
-            const lenis = new Lenis({ duration: 1.1, smoothWheel: true });
-            function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
-            requestAnimationFrame(raf);
-        }
         if (typeof gsap !== 'undefined') {
-            gsap.from('header', { y: -18, opacity: 0, duration: 0.5, ease: 'power3.out' });
+            gsap.from('header', { y: -12, opacity: 0, duration: 0.4, ease: 'power2.out' });
         }
     </script>
     <style>
@@ -968,13 +963,8 @@ def render_store_html() -> str:
             sr.reveal('.sr-about-text', { origin: 'top' });
             sr.reveal('.sr-review', { interval: 120 });
         }
-        if (typeof Lenis !== 'undefined') {
-            const lenis = new Lenis({ duration: 1.1, smoothWheel: true });
-            function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
-            requestAnimationFrame(raf);
-        }
         if (typeof gsap !== 'undefined') {
-            gsap.from('header', { y: -18, opacity: 0, duration: 0.5, ease: 'power3.out' });
+            gsap.from('header', { y: -12, opacity: 0, duration: 0.4, ease: 'power2.out' });
         }
     </script>
 </body>
