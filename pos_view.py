@@ -2318,5 +2318,11 @@ ${order.items_list || order.slip || ''}
             <div id="variant-modal-options" class="p-3.5 space-y-2"></div>
         </div>
     </div>
+    <script>
+        if (typeof gsap !== 'undefined') {
+            gsap.from('header', { y: -12, opacity: 0, duration: 0.45, ease: 'power2.out' });
+            gsap.from('main', { y: 14, opacity: 0, duration: 0.55, delay: 0.1, ease: 'power3.out' });
+        }
+    </script>
 </body>
 </html>"""

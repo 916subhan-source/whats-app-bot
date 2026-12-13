@@ -34,7 +34,20 @@ def render_store_html() -> str:
             }
         };
         if (typeof gsap !== 'undefined') {
-            gsap.from('header', { y: -12, opacity: 0, duration: 0.4, ease: 'power2.out' });
+            gsap.from('header', { y: -12, opacity: 0, duration: 0.45, ease: 'power2.out' });
+            gsap.from('#hero-3d-grid > div', { scale: 0.92, opacity: 0, y: 20, stagger: 0.1, duration: 0.65, ease: 'power3.out' });
+        }
+        const heroGrid = document.getElementById('hero-3d-grid');
+        if (heroGrid && window.matchMedia('(pointer: fine)').matches) {
+            heroGrid.addEventListener('mousemove', (e) => {
+                const r = heroGrid.getBoundingClientRect();
+                const x = ((e.clientX - r.left) / r.width - 0.5) * 10;
+                const y = ((e.clientY - r.top) / r.height - 0.5) * -10;
+                heroGrid.style.transform = `perspective(1000px) rotateX(${y}deg) rotateY(${x}deg)`;
+            });
+            heroGrid.addEventListener('mouseleave', () => {
+                heroGrid.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg)';
+            });
         }
     </script>
     <style>
@@ -156,8 +169,8 @@ def render_store_html() -> str:
                 </div>
             </div>
 
-            <!-- 4-Item Floating Hero Grid -->
-            <div class="lg:col-span-5 grid grid-cols-2 gap-3.5 animate-movingY">
+            <!-- 4-Item Floating Hero Grid (3D Perspective) -->
+            <div id="hero-3d-grid" class="lg:col-span-5 grid grid-cols-2 gap-3.5 animate-movingY" style="perspective: 1000px; transform-style: preserve-3d;">
                 <div class="relative rounded-2xl overflow-hidden border border-yellow-400/25 shadow-2xl group">
                     <img src="/static/items/pz_sp_med.jpg" alt="Special Pizza" class="h-36 sm:h-44 w-full object-cover group-hover:scale-105 transition duration-500">
                     <div class="absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-black/85 to-transparent text-xs font-extrabold">🍕 Special Pizzas</div>
@@ -964,7 +977,20 @@ def render_store_html() -> str:
             sr.reveal('.sr-review', { interval: 120 });
         }
         if (typeof gsap !== 'undefined') {
-            gsap.from('header', { y: -12, opacity: 0, duration: 0.4, ease: 'power2.out' });
+            gsap.from('header', { y: -12, opacity: 0, duration: 0.45, ease: 'power2.out' });
+            gsap.from('#hero-3d-grid > div', { scale: 0.92, opacity: 0, y: 20, stagger: 0.1, duration: 0.65, ease: 'power3.out' });
+        }
+        const heroGrid = document.getElementById('hero-3d-grid');
+        if (heroGrid && window.matchMedia('(pointer: fine)').matches) {
+            heroGrid.addEventListener('mousemove', (e) => {
+                const r = heroGrid.getBoundingClientRect();
+                const x = ((e.clientX - r.left) / r.width - 0.5) * 10;
+                const y = ((e.clientY - r.top) / r.height - 0.5) * -10;
+                heroGrid.style.transform = `perspective(1000px) rotateX(${y}deg) rotateY(${x}deg)`;
+            });
+            heroGrid.addEventListener('mouseleave', () => {
+                heroGrid.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg)';
+            });
         }
     </script>
 </body>
