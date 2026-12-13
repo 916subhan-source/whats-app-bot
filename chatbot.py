@@ -2064,7 +2064,7 @@ def is_off_topic_request(clean_text: str) -> bool:
         r"pasta|sandwich|roll|rolls|wrap|wraps|nuggets|paratha|tikka|fajita|malai|kabab|zinger|"
         r"anda|shami|chapli|patty|coke|pepsi|sprite|sting|drink|drinks|bottle|menu|mainue|manu|"
         r"rate|rates|price|prices|order|delivery|takeaway|pickup|address|location|timing|open|"
-        r"close|bill|total|cash|khana|chahiye|chiye|bhejo|dikhao|mangwana)\b|pick\s+up"
+        r"close|bill|total|cash|khana|chahiye|chiye|bhejo|dikhao|mangwana|food|speciality|specialty|khaas|famous|best|reaturent|restaurant)\b|pick\s+up"
     )
     if re.search(food_or_order_pattern, clean_text):
         return False
