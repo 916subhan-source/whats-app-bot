@@ -181,28 +181,28 @@ def render_store_html() -> str:
     <!-- BurgerLandingPage Category Highlight Cards -->
     <section id="category" class="max-w-7xl mx-auto px-4 pt-8 pb-4">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div class="sr-card bg-yellow-400 text-charcoal-950 rounded-2xl p-4 flex items-center gap-4 shadow-lg hover:-translate-y-1 transition">
+            <div class="sr-card bg-white dark:bg-charcoal-900 border border-yellow-400/40 rounded-2xl p-4 flex items-center gap-4 shadow-lg hover:-translate-y-1 transition">
                 <img src="/static/items/b_zinger.jpg" alt="Burgers" class="w-20 h-20 rounded-xl object-cover shadow-md shrink-0">
                 <div>
-                    <h3 class="font-display text-lg font-extrabold uppercase">Crispy Burgers</h3>
-                    <p class="text-xs font-semibold text-charcoal-900/80 mt-0.5">Zinger, Tower & Anda Shami</p>
-                    <a href="#menu-section" onclick="selectCategory('burgers')" class="inline-block mt-2 text-xs font-black underline">Order Now →</a>
+                    <h3 class="font-display text-lg font-extrabold uppercase text-yellow-500 dark:text-yellow-400">Crispy Burgers</h3>
+                    <p class="text-xs font-medium text-stone-500 dark:text-stone-400 mt-0.5">Zinger, Tower & Anda Shami</p>
+                    <a href="#menu-section" onclick="selectCategory('burgers')" class="inline-block mt-2 text-xs font-extrabold text-charcoal-950 dark:text-white hover:text-yellow-400 underline">Order Now →</a>
                 </div>
             </div>
-            <div class="sr-card bg-red-600 text-white rounded-2xl p-4 flex items-center gap-4 shadow-lg hover:-translate-y-1 transition">
+            <div class="sr-card bg-white dark:bg-charcoal-900 border border-red-500/40 rounded-2xl p-4 flex items-center gap-4 shadow-lg hover:-translate-y-1 transition">
                 <img src="/static/items/pz_sp_med.jpg" alt="Pizzas" class="w-20 h-20 rounded-xl object-cover shadow-md shrink-0">
                 <div>
-                    <h3 class="font-display text-lg font-extrabold uppercase">Special Pizzas</h3>
-                    <p class="text-xs text-white/85 mt-0.5">Tikka, Fajita & Malai Boti</p>
-                    <a href="#menu-section" onclick="selectCategory('pizza_special')" class="inline-block mt-2 text-xs font-black text-yellow-300 underline">Order Now →</a>
+                    <h3 class="font-display text-lg font-extrabold uppercase text-red-500 dark:text-red-400">Special Pizzas</h3>
+                    <p class="text-xs font-medium text-stone-500 dark:text-stone-400 mt-0.5">Tikka, Fajita & Malai Boti</p>
+                    <a href="#menu-section" onclick="selectCategory('pizza_special')" class="inline-block mt-2 text-xs font-extrabold text-charcoal-950 dark:text-white hover:text-yellow-400 underline">Order Now →</a>
                 </div>
             </div>
-            <div class="sr-card bg-emerald-600 text-white rounded-2xl p-4 flex items-center gap-4 shadow-lg hover:-translate-y-1 transition">
+            <div class="sr-card bg-white dark:bg-charcoal-900 border border-emerald-500/40 rounded-2xl p-4 flex items-center gap-4 shadow-lg hover:-translate-y-1 transition">
                 <img src="/static/items/deal_1.jpg" alt="Deals" class="w-20 h-20 rounded-xl object-cover shadow-md shrink-0">
                 <div>
-                    <h3 class="font-display text-lg font-extrabold uppercase">26 Value Deals</h3>
-                    <p class="text-xs text-white/85 mt-0.5">Combo meals for family & friends</p>
-                    <a href="#menu-section" onclick="selectCategory('deals')" class="inline-block mt-2 text-xs font-black text-yellow-300 underline">Explore Deals →</a>
+                    <h3 class="font-display text-lg font-extrabold uppercase text-emerald-500 dark:text-emerald-400">26 Value Deals</h3>
+                    <p class="text-xs font-medium text-stone-500 dark:text-stone-400 mt-0.5">Combo meals for family & friends</p>
+                    <a href="#menu-section" onclick="selectCategory('deals')" class="inline-block mt-2 text-xs font-extrabold text-charcoal-950 dark:text-white hover:text-yellow-400 underline">Explore Deals →</a>
                 </div>
             </div>
         </div>
