@@ -33,22 +33,6 @@ def render_store_html() -> str:
                 }
             }
         };
-        if (typeof gsap !== 'undefined') {
-            gsap.from('header', { y: -12, opacity: 0, duration: 0.45, ease: 'power2.out' });
-            gsap.from('#hero-3d-grid > div', { scale: 0.92, opacity: 0, y: 20, stagger: 0.1, duration: 0.65, ease: 'power3.out' });
-        }
-        const heroGrid = document.getElementById('hero-3d-grid');
-        if (heroGrid && window.matchMedia('(pointer: fine)').matches) {
-            heroGrid.addEventListener('mousemove', (e) => {
-                const r = heroGrid.getBoundingClientRect();
-                const x = ((e.clientX - r.left) / r.width - 0.5) * 10;
-                const y = ((e.clientY - r.top) / r.height - 0.5) * -10;
-                heroGrid.style.transform = `perspective(1000px) rotateX(${y}deg) rotateY(${x}deg)`;
-            });
-            heroGrid.addEventListener('mouseleave', () => {
-                heroGrid.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg)';
-            });
-        }
     </script>
     <style>
         body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
@@ -980,16 +964,16 @@ def render_store_html() -> str:
             gsap.from('header', { y: -12, opacity: 0, duration: 0.45, ease: 'power2.out' });
             gsap.from('#hero-3d-grid > div', { scale: 0.92, opacity: 0, y: 20, stagger: 0.1, duration: 0.65, ease: 'power3.out' });
         }
-        const heroGrid = document.getElementById('hero-3d-grid');
-        if (heroGrid && window.matchMedia('(pointer: fine)').matches) {
-            heroGrid.addEventListener('mousemove', (e) => {
-                const r = heroGrid.getBoundingClientRect();
+        const tiltGrid = document.getElementById('hero-3d-grid');
+        if (tiltGrid && window.matchMedia('(pointer: fine)').matches) {
+            tiltGrid.addEventListener('mousemove', (e) => {
+                const r = tiltGrid.getBoundingClientRect();
                 const x = ((e.clientX - r.left) / r.width - 0.5) * 10;
                 const y = ((e.clientY - r.top) / r.height - 0.5) * -10;
-                heroGrid.style.transform = `perspective(1000px) rotateX(${y}deg) rotateY(${x}deg)`;
+                tiltGrid.style.transform = `perspective(1000px) rotateX(${y}deg) rotateY(${x}deg)`;
             });
-            heroGrid.addEventListener('mouseleave', () => {
-                heroGrid.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg)';
+            tiltGrid.addEventListener('mouseleave', () => {
+                tiltGrid.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg)';
             });
         }
     </script>
