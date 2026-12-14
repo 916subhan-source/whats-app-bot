@@ -1923,6 +1923,10 @@ async def should_send_menu_pictures(phone_number: str, message_text: str) -> boo
     if is_off_topic_request(clean):
         return False
 
+    # Do NOT send menu pictures for cheapest/most-expensive questions
+    if any(k in clean for k in ["sasta", "sasti", "cheapest", "mehnga", "mehngi", "expensive", "kam price"]):
+        return False
+
     # 0. Do NOT send menu pictures if customer is inquiring about a specific item's price or quantity math
     is_price_q = (
         any(k in clean for k in ["price", "rate", "rates", "kitne", "kitna", "kitni", "kitnay", "cost", "bhao"])
