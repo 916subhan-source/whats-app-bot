@@ -2459,6 +2459,38 @@ async def process_message(phone_number: str, message_text: str, customer_name: s
             "order_confirmed": False
         }
 
+    # 0d-unavail. Fast-path: Unavailable items not on Cherry Peri menu
+    unavailable_items = [
+        ("smash burger", "Smash Burger", "burger"),
+        ("beef burger", "Beef Burger", "burger"),
+        ("mutton burger", "Mutton Burger", "burger"),
+        ("fish burger", "Fish Burger", "burger"),
+        ("pepperoni", "Pepperoni Pizza", "pizza"),
+        ("margherita", "Margherita Pizza", "pizza"),
+        ("biryani", "Biryani", None),
+        ("karahi", "Karahi", None),
+        ("nihari", "Nihari", None),
+        ("pulao", "Pulao", None),
+        ("chowmein", "Chowmein", None),
+        ("momos", "Momos", None),
+        ("ice cream", "Ice Cream", None),
+        ("chai", "Chai", None),
+        ("coffee", "Coffee", None),
+    ]
+    for kw, disp_name, cat_hint in unavailable_items:
+        if kw in clean_text:
+            if cat_hint == "burger":
+                cart["browsing_category"] = "burger"
+                await save_cart(phone_number, cart)
+                reply_txt = f"Maaf kijiyega, *{disp_name}* hamare menu mein available nahi hai. 😊 Lekin humare paas yeh burgers dastiyab hain:\n\n{BURGER_MENU_TEXT}"
+            elif cat_hint == "pizza":
+                cart["browsing_category"] = "pizza"
+                await save_cart(phone_number, cart)
+                reply_txt = f"Maaf kijiyega, *{disp_name}* hamare menu mein available nahi hai. 😊 Lekin humare paas yeh pizzas dastiyab hain:\n\n{PIZZA_MENU_TEXT}"
+            else:
+                reply_txt = f"Maaf kijiyega, *{disp_name}* hamare menu mein available nahi hai. 😊 Humare paas *Burgers, Pizzas, Deals (1–26), Shawarma, Paratha Rolls, Wraps, Pasta, Sandwiches, Fries aur Wings* dastiyab hain. Aap kya order karna chahenge?"
+            return {"text": reply_txt, "send_menu_images": False, "order_confirmed": False}
+
     # 0e. Fast-path: Burger Menu Inquiry (<0.01s)
     burger_req_words = [
         "burger", "burgers", "burger chahiye", "burger chiye", "burgers chahiye",
