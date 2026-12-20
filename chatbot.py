@@ -331,6 +331,11 @@ CRITICAL CONVERSATIONAL ORDER FLOW (EXACT 5 STEPS):
 
    CRITICAL REGULAR VS SPECIAL CONFIRMATION RULE:
    - Many burgers and shawarmas have Regular and Special pricing (e.g. Single Kabab Shawarma: Regular Rs. 190, Special Rs. 140; Chicken Burger: Regular Rs. 270, Special Rs. 220).
+   - SPECIAL-ONLY ITEMS (NO REGULAR PRICE EXISTS — NEVER invent or quote a Regular price for these!):
+     • Burgers: Chicken Omelette Burger (Rs. 260), Jaddah Special Zinger Burger (Rs. 500)
+     • Shawarmas: Chicken Platter Shawarma (Rs. 400), Zinger Platter Shawarma (Rs. 450), Crunchy Shawarma (Rs. 150)
+     • Paratha Rolls: Tikka Paratha Roll (Rs. 230), Malai Boti Paratha Roll (Rs. 350), Jaddah Special Paratha Roll (Rs. 500), Pizza Paratha (Rs. 500)
+     If a customer asks for Regular of any Special-only item above, reply clearly that it is ONLY available in *Special* and give its exact price. NEVER ask "Regular ya Special?" for these items.
    - If customer selects an item with both prices (e.g. "3" or "Single Kabab Shawarma") but DOES NOT state Regular or Special:
      You MUST ask for confirmation:
      "Aapko *[Item Name]* Regular (Rs. [Reg Price]) chahiye ya Special (Rs. [Special Price])? 😊"
@@ -903,9 +908,11 @@ def analyze_item_price_and_calc(text: str) -> Optional[str]:
 
     if "jaddah" in clean and "zinger" in clean:
         price = 500
+        if "regular" in clean:
+            return "Maaf kijiyega, Jaddah Special Zinger Burger sirf *Special* mein available hai (Rs. 500). 😊"
         if qty > 1:
             return f"{qty}x Jaddah Special Zinger (Rs. {price} each) ka total Rs. {price * qty:,} banega."
-        return f"Jaddah Special Zinger Burger ki price Rs. {price} hai."
+        return f"Jaddah Special Zinger Burger sirf *Special* mein available hai aur iski price Rs. {price} hai."
 
     if "zinger burger" in clean or ("zinger" in clean and "burger" in clean) or clean == "zinger kitne ka hai":
         reg_p, sp_p = 350, 270
@@ -927,9 +934,11 @@ def analyze_item_price_and_calc(text: str) -> Optional[str]:
 
     if "chicken omelette" in clean:
         price = 260
+        if "regular" in clean:
+            return "Maaf kijiyega, Chicken Omelette Burger sirf *Special* mein available hai (Rs. 260). 😊"
         if qty > 1:
             return f"{qty}x Chicken Omelette Burger (Rs. {price} each) ka total Rs. {price * qty:,} banega."
-        return f"Chicken Omelette Burger ki price Rs. {price} hai."
+        return f"Chicken Omelette Burger sirf *Special* mein available hai aur iski price Rs. {price} hai."
 
     if "double anda" in clean:
         reg_p, sp_p = 270, 220
@@ -964,15 +973,27 @@ def analyze_item_price_and_calc(text: str) -> Optional[str]:
     # Shawarmas
     if "zinger platter" in clean:
         price = 450
+        if "regular" in clean:
+            return "Maaf kijiyega, Zinger Platter Shawarma sirf *Special* mein available hai (Rs. 450). 😊"
         if qty > 1:
             return f"{qty}x Zinger Platter Shawarma ka total Rs. {price * qty:,} banega."
-        return f"Zinger Platter Shawarma ki price Rs. {price} hai."
+        return f"Zinger Platter Shawarma sirf *Special* mein available hai aur iski price Rs. {price} hai."
 
     if "chicken platter" in clean or "platter shawarma" in clean:
         price = 400
+        if "regular" in clean:
+            return "Maaf kijiyega, Chicken Platter Shawarma sirf *Special* mein available hai (Rs. 400). 😊"
         if qty > 1:
             return f"{qty}x Chicken Platter Shawarma ka total Rs. {price * qty:,} banega."
-        return f"Chicken Platter Shawarma ki price Rs. {price} hai."
+        return f"Chicken Platter Shawarma sirf *Special* mein available hai aur iski price Rs. {price} hai."
+
+    if "crunchy shawarma" in clean or "krunch shawarma" in clean:
+        price = 150
+        if "regular" in clean:
+            return "Maaf kijiyega, Crunchy Shawarma sirf *Special* mein available hai (Rs. 150). 😊"
+        if qty > 1:
+            return f"{qty}x Crunchy Shawarma ka total Rs. {price * qty:,} banega."
+        return f"Crunchy Shawarma sirf *Special* mein available hai aur iski price Rs. {price} hai."
 
     if "zinger shawarma" in clean:
         reg_p, sp_p = 300, 220
@@ -1015,9 +1036,19 @@ def analyze_item_price_and_calc(text: str) -> Optional[str]:
 
     if "malai boti paratha" in clean or "malai paratha" in clean:
         price = 350
+        if "regular" in clean:
+            return "Maaf kijiyega, Malai Boti Paratha Roll sirf *Special* mein available hai (Rs. 350). 😊"
         if qty > 1:
             return f"{qty}x Malai Boti Paratha Roll (Rs. {price} each) ka total Rs. {price * qty:,} banega."
-        return f"Malai Boti Paratha Roll ki price Rs. {price} hai."
+        return f"Malai Boti Paratha Roll sirf *Special* mein available hai aur iski price Rs. {price} hai."
+
+    if "jaddah" in clean and "paratha" in clean:
+        price = 500
+        if "regular" in clean:
+            return "Maaf kijiyega, Jaddah Special Paratha Roll sirf *Special* mein available hai (Rs. 500). 😊"
+        if qty > 1:
+            return f"{qty}x Jaddah Special Paratha Roll (Rs. {price} each) ka total Rs. {price * qty:,} banega."
+        return f"Jaddah Special Paratha Roll sirf *Special* mein available hai aur iski price Rs. {price} hai."
 
     if "zinger paratha" in clean or "zinger roll" in clean:
         reg_p, sp_p = 350, 270
@@ -1033,9 +1064,11 @@ def analyze_item_price_and_calc(text: str) -> Optional[str]:
 
     if "pizza paratha" in clean:
         price = 500
+        if "regular" in clean:
+            return "Maaf kijiyega, Pizza Paratha sirf *Special* mein available hai (Rs. 500). 😊"
         if qty > 1:
             return f"{qty}x Pizza Paratha (Rs. {price} each) ka total Rs. {price * qty:,} banega."
-        return f"Pizza Paratha ki price Rs. {price} hai."
+        return f"Pizza Paratha sirf *Special* mein available hai aur iski price Rs. {price} hai."
 
     if "shapata" in clean or "shahi roll" in clean:
         reg_p, sp_p = 500, 450
