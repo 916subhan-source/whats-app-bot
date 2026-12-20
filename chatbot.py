@@ -1876,6 +1876,11 @@ async def generate_human_fallback(phone_number: str, message_text: str, customer
             "order_confirmed": False
         }
 
+    # E0. Customer Feedback / Complaint (taste, quality, late, cold) -> Reply empathetically, never dump menu
+    feedback_words = ["maza", "mazy", "mazay", "taste", "bakwas", "kharab", "ganda", "thanda", "shikayat", "complaint", "acha nahi", "achi nahi", "sahi nahi", "nahr hy", "nahi hai"]
+    if any(w in text for w in feedback_words) and any(n in text for n in ["nahi", "nhi", "nahr", "na", "bakwas", "kharab", "ganda", "thanda", "shikayat", "complaint"]):
+        return f"Maaf kijiyega {customer_name}! 😔 Aapki feedback hamare liye bohat zaroori hai. Agar aapko taste ya quality mein koi masla aaya hai toh hum isay zaroor improve karenge — aap 0332-7247289 par bhi direct rabta kar sakte hain. 🙏"
+
     # E. Helpful Clarifications for Vague Requests (only for short/vague inquiries, not multi-item orders)
     has_specific_item_or_size = any(w in text for w in [
         "zinger", "anda shami", "shami", "fajita", "tikka", "malai", "tandoori", "bihari",
