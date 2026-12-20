@@ -863,10 +863,18 @@ def render_store_html() -> str:
                         <button onclick="updateQty('${it.id}', -1)" class="w-6 h-6 rounded-lg bg-white dark:bg-charcoal-800 font-bold">-</button>
                         <span class="w-4 text-center font-bold">${it.qty}</span>
                         <button onclick="updateQty('${it.id}', 1)" class="w-6 h-6 rounded-lg bg-white dark:bg-charcoal-800 font-bold">+</button>
+                        <button onclick="removeFromCart('${it.id}')" title="Remove item" class="w-6 h-6 rounded-lg bg-red-500/15 text-red-500 hover:bg-red-500 hover:text-white font-bold transition ml-1">✕</button>
                     </div>
                 `;
                 listEl.appendChild(row);
             });
+        }
+
+        function removeFromCart(id) {
+            cart = cart.filter(i => i.id !== id);
+            try { localStorage.setItem('cherry_peri_web_cart', JSON.stringify(cart)); } catch (e) {}
+            renderCart();
+            showToast('Item removed from cart');
         }
 
         function setOrderType(t) {
