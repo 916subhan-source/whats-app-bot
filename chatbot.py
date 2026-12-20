@@ -304,10 +304,11 @@ STRICT ACCURACY & ACTION RULES:
 CRITICAL CONVERSATIONAL ORDER FLOW (EXACT 5 STEPS):
 
 0a. OFF-TOPIC / UNRELATED REQUESTS (NON-FOOD):
-   - If the customer asks for anything NOT related to ordering food, restaurant menu, prices, deals, or delivery/takeaway (e.g., "generate me a video", images/videos, coding, general AI chat, weather, jokes, homework, or unclear unrelated text):
+   - ONLY if the customer CLEARLY asks for something completely unrelated to food or this restaurant (e.g., "generate me a video", coding, weather, jokes, homework):
      - DO NOT add any item to the cart and DO NOT include any `"add"` in `<ACTION>`.
      - Politely reply in friendly Roman Urdu:
        "Maaf kijiyega! 😊 Main sirf *{clean_name}* ke food orders aur menu mein madad kar sakta hoon. Kya aap humara menu dekhna ya kuch order karna chahenge? 🍕🍔"
+   - NEVER treat a short, slightly misspelled, Urdu-script, or voice-transcribed message mentioning a flavor, size, or food item as off-topic! Always try to help them complete the order.
 
 0b. MENU INQUIRY (WHEN CUSTOMER ASKS FOR MENU OR PICTURES):
    - If customer asks for menu or pictures/photos ("menu", "menu card", "rate list", "food list", "picture", "photo", "pic", "tasveer", "images"):
@@ -2127,7 +2128,20 @@ def is_off_topic_request(clean_text: str) -> bool:
 
 
 async def process_message(phone_number: str, message_text: str, customer_name: str = "Customer"):
-    clean_text = message_text.lower().strip()
+    # Normalize common Urdu-script food words & voice-note typos so voice orders never fail
+    urdu_and_typo_map = {
+        "پیزا": "pizza", "پزا": "pizza", "oizza": "pizza", "piza": "pizza", "pizaa": "pizza",
+        "فجیتا": "fajita", "فاجیتا": "fajita", "فجیتہ": "fajita", "fijita": "fajita", "fajeeta": "fajita", "fajeta": "fajita",
+        "تکہ": "tikka", "ٹکہ": "tikka", "ملائی بوٹی": "malai boti", "تندوری": "tandoori", "بہاری": "bihari",
+        "سمال": "small", "چھوٹا": "small", "میڈیم": "medium", "درمیانہ": "medium", "لارج": "large", "بڑا": "large", "فیملی": "family",
+        "برگر": "burger", "زنگر": "zinger", "شوارما": "shawarma", "پراٹھا": "paratha", "رول": "roll",
+        "ڈیل": "deal", "فرائز": "fries", "ونگز": "wings", "ریپ": "wrap", "چاہیے": "chahiye", "ایک": "1",
+    }
+    norm_text = message_text.lower().strip()
+    for src, dst in urdu_and_typo_map.items():
+        if src in norm_text:
+            norm_text = norm_text.replace(src, f" {dst} ")
+    clean_text = re.sub(r"\s+", " ", norm_text).strip()
 
     # 0a. Fast-path: Instant Greetings (<0.01s)
     greetings = {"hi", "hello", "salam", "assalam o alaikum", "asalam alaikum", "aoa", "hey", "slam", "salam alaikum", "start"}
@@ -2151,7 +2165,7 @@ async def process_message(phone_number: str, message_text: str, customer_name: s
     cart = await get_cart(phone_number)
     pending_pizza = cart.get("pending_pizza")
     if pending_pizza:
-        t_sz = message_text.strip().lower()
+        t_sz = clean_text
         sz_key = None
         if t_sz in ("s", "small", "sm"):
             sz_key = "Small"
