@@ -463,6 +463,10 @@ async def handle_incoming_messages(data: dict):
             # Process through unified chatbot engine
             reply = await process_message(from_number, incoming_text, customer_name)
 
+            if isinstance(reply, dict) and reply.get("complaint_alert"):
+                owner = os.getenv("OWNER_PHONE_NUMBER", "923160998053").split(",")[0].strip()
+                await send_whatsapp_message(owner, reply["complaint_alert"])
+
             # If customer asked for menu or needs pictures, send official menu cards in parallel
             if isinstance(reply, dict) and reply.get("send_menu_images"):
                 print(f"[MENU IMAGES EVO] Sending menu cards concurrently to {from_number}...")
@@ -552,6 +556,10 @@ async def handle_incoming_messages(data: dict):
 
             # Process through warm human-like conversation engine (Gemini AI + Local Fallback)
             reply = await process_message(from_number, incoming_text, customer_name)
+
+            if isinstance(reply, dict) and reply.get("complaint_alert"):
+                owner = os.getenv("OWNER_PHONE_NUMBER", "923160998053").split(",")[0].strip()
+                await send_whatsapp_message(owner, reply["complaint_alert"])
 
             # If reply requests sending menu images (first-time customer or asking for menu)
             if isinstance(reply, dict) and reply.get("send_menu_images"):
