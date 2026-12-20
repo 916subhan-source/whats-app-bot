@@ -1915,7 +1915,15 @@ async def generate_human_fallback(phone_number: str, message_text: str, customer
                 await save_cart(phone_number, cart)
                 return "\n".join(lines)
 
-    # 8. Friendly Natural Fallback (5 to 10 words)
+    # 8. Contextual Fallback: if customer asked for a specific unavailable item, reply relative to what they said
+    if any(w in text for w in ["chahiye", "chiye", "milega", "milegi", "hai kya", "available", "mangwana", "order"]):
+        filler = {"mujhe", "mjhe", "humein", "humko", "chahiye", "chiye", "milega", "milegi", "hai", "kya", "available", "please", "pls", "aik", "ek", "1", "2", "3", "ka", "ki", "ke", "mein", "me", "order", "karna", "mangwana", "send", "bhejo", "do"}
+        req_words = [w for w in re.findall(r"[a-zA-Z0-9]+", message_text) if w.lower() not in filler]
+        if req_words:
+            req_item = " ".join(req_words[:4]).title()
+            return f"Maaf kijiyega, *{req_item}* hamare menu mein available nahi hai. 😊 Humare paas *Burgers, Pizzas, Deals (1–26), Shawarma, Paratha Rolls, Wraps, Pasta, Sandwiches, Fries aur Wings* dastiyab hain. Aap kya order karna chahenge?"
+
+    # 9. Friendly Natural Fallback (5 to 10 words)
     return f"Jee {customer_name}, batayein aapke liye kya bhejwain?"
 
 async def should_send_menu_pictures(phone_number: str, message_text: str) -> bool:
