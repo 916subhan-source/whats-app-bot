@@ -2147,6 +2147,51 @@ async def process_message(phone_number: str, message_text: str, customer_name: s
             "order_confirmed": False
         }
 
+    # 0a-size. Top-level pending pizza size selection (Small / Medium / Large / XL / Family)
+    cart = await get_cart(phone_number)
+    pending_pizza = cart.get("pending_pizza")
+    if pending_pizza:
+        t_sz = message_text.strip().lower()
+        sz_key = None
+        if t_sz in ("s", "small", "sm"):
+            sz_key = "Small"
+        elif t_sz in ("m", "med", "medium"):
+            sz_key = "Medium"
+        elif t_sz in ("l", "lg", "large"):
+            sz_key = "Large"
+        elif t_sz in ("xl", "extra large", "extralarge", "family", "family size"):
+            sz_key = "XL"
+        if sz_key:
+            is_sp = pending_pizza.get("is_special", False)
+            price_map = {"Small": 600, "Medium": 950, "Large": 1300, "XL": 2000} if is_sp else {"Small": 450, "Medium": 750, "Large": 1100, "XL": 1700}
+            final_name = f"{pending_pizza['base_name']} ({sz_key})"
+            final_price = price_map[sz_key]
+            final_id = f"{pending_pizza['id']}_{sz_key.lower()}"
+            existing = next((i for i in cart["items"] if i["id"] == final_id), None)
+            if existing:
+                existing["quantity"] += 1
+            else:
+                cart["items"].append({
+                    "id": final_id,
+                    "name": final_name,
+                    "price": final_price,
+                    "quantity": 1
+                })
+            cart.pop("pending_pizza", None)
+            cart["step"] = "ask_upsell"
+            await save_cart(phone_number, cart)
+            history = await get_history(phone_number)
+            history.append({"role": "user", "parts": [{"text": message_text}]})
+            items_now = ", ".join([f"{i['quantity']}x {i['name']}" for i in cart["items"]])
+            reply_txt = f"Aapne *{final_name}* (Rs. {final_price:,}) add kar diya hai! ✅\nAb aapka cart: *{items_now}*.\nKya aap kuch aur add karna chahenge? 😊"
+            history.append({"role": "model", "parts": [{"text": reply_txt}]})
+            await save_history(phone_number, history)
+            return {
+                "text": reply_txt,
+                "send_menu_images": False,
+                "order_confirmed": False
+            }
+
     # 0a-menu. Fast-path: Menu / "Khane mein kya kya hai" inquiries (text or voice)
     menu_phrases = {"menu", "manu", "mainue", "menu bhejo", "menu bhej dein", "menu dikhao", "khane mein kya kya hai", "khane me kya kya hai", "kya kya hai", "مینو", "مینو بھیجو", "کھانے میں کیا کیا ہے"}
     if clean_text in menu_phrases or any(p in clean_text for p in ("menu bhejo", "menu dikhao", "khane mein kya", "khane me kya", "مینو", "کھانے میں کیا")):
@@ -2417,49 +2462,6 @@ async def process_message(phone_number: str, message_text: str, customer_name: s
                 "order_confirmed": False
             }
 
-        # Handle pending pizza size selection (Small / Medium / Large / XL)
-        pending_pizza = cart.get("pending_pizza")
-        if pending_pizza:
-            t_sz = message_text.strip().lower()
-            sz_key = None
-            if t_sz in ("s", "small", "sm"):
-                sz_key = "Small"
-            elif t_sz in ("m", "med", "medium"):
-                sz_key = "Medium"
-            elif t_sz in ("l", "lg", "large"):
-                sz_key = "Large"
-            elif t_sz in ("xl", "extra large", "extralarge"):
-                sz_key = "XL"
-            if sz_key:
-                is_sp = pending_pizza.get("is_special", False)
-                price_map = {"Small": 600, "Medium": 950, "Large": 1300, "XL": 2000} if is_sp else {"Small": 450, "Medium": 750, "Large": 1100, "XL": 1700}
-                final_name = f"{pending_pizza['base_name']} ({sz_key})"
-                final_price = price_map[sz_key]
-                final_id = f"{pending_pizza['id']}_{sz_key.lower()}"
-                existing = next((i for i in cart["items"] if i["id"] == final_id), None)
-                if existing:
-                    existing["quantity"] += 1
-                else:
-                    cart["items"].append({
-                        "id": final_id,
-                        "name": final_name,
-                        "price": final_price,
-                        "quantity": 1
-                    })
-                cart.pop("pending_pizza", None)
-                cart["step"] = "ask_upsell"
-                await save_cart(phone_number, cart)
-                history = await get_history(phone_number)
-                history.append({"role": "user", "parts": [{"text": message_text}]})
-                reply_txt = f"Aapne *{final_name}* (Rs. {final_price:,}) order kiya hai. Kya aap kuch aur add karna chahenge? 😊"
-                history.append({"role": "model", "parts": [{"text": reply_txt}]})
-                await save_history(phone_number, history)
-                return {
-                    "text": reply_txt,
-                    "send_menu_images": False,
-                    "order_confirmed": False
-                }
-
         if browsing_cat == "pizza" and choice_num in NUMBERED_PIZZAS:
             p_info = NUMBERED_PIZZAS[choice_num]
             base_name = p_info["name"].replace(" (Medium)", "")
@@ -2678,6 +2680,24 @@ async def process_message(phone_number: str, message_text: str, customer_name: s
 
     if ai_reply:
         ai_reply = await apply_ai_action_and_strip(ai_reply, phone_number, user_text=message_text)
+        # If the AI asked for a pizza size, persist pending_pizza so replying "small"/"medium"/"large"/"xl" always works
+        ai_low = ai_reply.lower()
+        if any(q in ai_low for q in ("kis size", "kaunsa size", "kon sa size", "size add karoon", "size mein chahiye")):
+            flavor_map = [
+                ("fajita", "p_fajita", "Chicken Fajita Pizza", False),
+                ("tikka", "p_tikka", "Chicken Tikka Pizza", False),
+                ("tandoori", "p_tandoori", "Tandoori Pizza", False),
+                ("hot n spicy", "p_hotnspicy", "Hot N Spicy Pizza", False),
+                ("malai", "sp_malaiboti", "Malai Boti Special Pizza", True),
+                ("bihari", "sp_bihari", "Bihari Kabab Special Pizza", True),
+                ("behari", "sp_bihari", "Bihari Kabab Special Pizza", True),
+            ]
+            for kw, pid, pname, is_sp in flavor_map:
+                if kw in ai_low or kw in clean_text:
+                    c_p = await get_cart(phone_number)
+                    c_p["pending_pizza"] = {"id": pid, "base_name": pname, "is_special": is_sp}
+                    await save_cart(phone_number, c_p)
+                    break
         history.append({
             "role": "model",
             "parts": [{"text": ai_reply}]
