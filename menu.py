@@ -138,7 +138,7 @@ MENU = {
             {"id": "pr_zinger", "name": "Zinger Paratha Roll", "prices": {"regular": 350, "special": 270}},
             {"id": "pr_kabab", "name": "Kabab Paratha Roll", "prices": {"regular": 300, "special": 250}},
             {"id": "pr_double_kabab", "name": "Double Kabab Paratha Roll", "prices": {"regular": 300, "special": 250}},
-            {"id": "pr_tikka", "name": "Tikka Paratha Roll", "price": 320},
+            {"id": "pr_tikka", "name": "Tikka Paratha Roll (Special)", "price": 230},
             {"id": "pr_malai_boti", "name": "Malai Boti Paratha Roll", "price": 350},
             {"id": "pr_shahi_shapata", "name": "Shapata / Shahi Roll", "prices": {"regular": 500, "special": 450}},
             {"id": "pr_jaddah", "name": "Jaddah Special Paratha Roll", "price": 500},

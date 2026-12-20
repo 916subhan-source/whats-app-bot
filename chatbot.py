@@ -824,7 +824,7 @@ def analyze_item_price_and_calc(text: str) -> Optional[str]:
         return (
             "Hamare paas standalone BBQ Chicken Tikka (Leg/Breast piece) nahi hai.\n\n"
             "Lekin Chicken Tikka mein ye items available hain:\n"
-            "• Tikka Paratha Roll — Rs. 320\n"
+            "• Tikka Paratha Roll (Special only) — Rs. 230\n"
             "• Tikka Shawarma — Regular Rs. 300 / Special Rs. 250\n"
             "• Tikka Boti Wrap — Rs. 400\n"
             "• Chicken Tikka Pizza — Small Rs. 450 | Medium Rs. 750 | Large Rs. 1,100 | Family Rs. 1,700\n"
@@ -1006,10 +1006,12 @@ def analyze_item_price_and_calc(text: str) -> Optional[str]:
 
     # Paratha Rolls
     if "tikka paratha" in clean or "tikka roll" in clean:
-        price = 320
+        price = 230
+        if "regular" in clean:
+            return "Maaf kijiyega, Tikka Paratha Roll sirf *Special* mein available hai (Rs. 230). 😊"
         if qty > 1:
-            return f"{qty}x Tikka Paratha Roll (Rs. {price} each) ka total Rs. {price * qty:,} banega."
-        return f"Tikka Paratha Roll ki price Rs. {price} hai."
+            return f"{qty}x Tikka Paratha Roll (Special) (Rs. {price} each) ka total Rs. {price * qty:,} banega."
+        return f"Tikka Paratha Roll sirf *Special* mein available hai aur iski price Rs. {price} hai."
 
     if "malai boti paratha" in clean or "malai paratha" in clean:
         price = 350
@@ -1673,7 +1675,7 @@ async def generate_human_fallback(phone_number: str, message_text: str, customer
         {"id": "pr_jaddah", "keywords": ["jaddah paratha", "jaddah special paratha"], "name": "Jaddah Special Paratha Roll", "price": 500},
         {"id": "pr_shapata", "keywords": ["shahi roll", "shapata roll", "shapata"], "name": "Shapata / Shahi Paratha Roll", "price": 500},
         {"id": "pr_malai", "keywords": ["malai boti paratha", "malai paratha"], "name": "Malai Boti Paratha Roll", "price": 350},
-        {"id": "pr_tikka", "keywords": ["tikka paratha", "tikka roll"], "name": "Tikka Paratha Roll", "price": 320},
+        {"id": "pr_tikka", "keywords": ["tikka paratha", "tikka roll"], "name": "Tikka Paratha Roll (Special)", "price": 230},
         {"id": "pr_zinger", "keywords": ["zinger paratha", "zinger roll"], "name": "Zinger Paratha Roll", "price": 350},
         {"id": "pr_chicken", "keywords": ["chicken paratha roll", "chicken roll", "paratha roll"], "name": "Chicken Paratha Roll", "price": 300},
         {"id": "pr_kabab", "keywords": ["kabab paratha roll", "kabab roll"], "name": "Kabab Paratha Roll", "price": 300},
