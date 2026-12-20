@@ -804,7 +804,7 @@ async def create_web_order(request: Request):
         "delivery_fee": 0,
         "total": total,
         "slip": slip,
-        "status": "pending",
+        "status": "completed",
         "order_type": order_type,
         "special_notes": special_notes,
     })
