@@ -2538,7 +2538,7 @@ async def process_message(phone_number: str, message_text: str, customer_name: s
         ("coffee", "Coffee", None),
     ]
     for kw, disp_name, cat_hint in unavailable_items:
-        if kw in clean_text:
+        if re.search(rf"\b{re.escape(kw)}\b", clean_text):
             if cat_hint == "burger":
                 cart["browsing_category"] = "burger"
                 await save_cart(phone_number, cart)
