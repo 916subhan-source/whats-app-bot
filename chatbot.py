@@ -299,7 +299,7 @@ STRICT ACCURACY & ACTION RULES:
 - ALWAYS use the CURRENT LIVE CART STATE above and the conversation history. NEVER invent, guess, or copy example items (such as Deal 4, Single Kabab Shawarma, or any placeholder) unless the customer actually ordered them or they are already in CURRENT LIVE CART STATE above!
 - Whenever you add/modify items, set order_type ("delivery" or "takeaway"), record customer_name/address, or move to confirmation, append a hidden JSON tag at the very end of your reply (the customer will NOT see this tag):
   <ACTION>{{"add":[{{"name":"<EXACT_MENU_ITEM_NAME>","price":0,"qty":1}}],"order_type":"delivery","customer_name":"<CUSTOMER_NAME>","address":"<CUSTOMER_ADDRESS>","step":"ask_confirm"}}</ACTION>
-  Only include keys that changed in this turn (`add`, `clear_cart`, `order_type`, `customer_name`, `address`, `special_notes`, `step`). Never emit `"add"` unless the customer clearly asked to order a real menu item.
+  Only include keys that changed in this turn (`add`, `clear_cart`, `order_type`, `customer_name`, `address`, `special_notes`, `step`). Never emit `"add"` unless the customer clearly asked to order a real menu item with its exact menu price (> 0). NEVER add bundled deal items (like the 1.5L Drink inside Deal 24) as separate items with price 0!
 
 CRITICAL CONVERSATIONAL ORDER FLOW (EXACT 5 STEPS):
 
@@ -2050,6 +2050,8 @@ async def apply_ai_action_and_strip(ai_reply: str, phone_number: str, user_text:
                         continue
                     name = str(item["name"]).strip()
                     price = int(item.get("price") or 0)
+                    if price <= 0:
+                        continue  # Never add Rs. 0 items or bundled deal sub-items (e.g. "1.5L Drink") separately
                     qty = max(1, int(item.get("qty") or item.get("quantity") or 1))
                     item_id = str(item.get("id") or re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_"))
                     existing = next((i for i in cart["items"] if i["name"].lower() == name.lower() or i["id"] == item_id), None)
