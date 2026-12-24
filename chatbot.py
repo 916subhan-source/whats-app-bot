@@ -2575,6 +2575,50 @@ async def process_message(phone_number: str, message_text: str, customer_name: s
             "order_confirmed": False
         }
 
+    # 0f-direct. Fast-path: Direct Pizza Flavor + Size (text or voice, e.g. "mujhe fajita flavour mein pizza chahiye small size")
+    _p_flavors = [
+        ("malai boti", "sp_malaiboti", "Malai Boti Special Pizza", True),
+        ("malai", "sp_malaiboti", "Malai Boti Special Pizza", True),
+        ("bihari", "sp_bihari", "Bihari Kabab Special Pizza", True),
+        ("behari", "sp_bihari", "Bihari Kabab Special Pizza", True),
+        ("fajita", "p_fajita", "Chicken Fajita Pizza", False),
+        ("tikka", "p_tikka", "Chicken Tikka Pizza", False),
+        ("tandoori", "p_tandoori", "Tandoori Pizza", False),
+        ("hot n spicy", "p_hotnspicy", "Hot N Spicy Pizza", False),
+    ]
+    _p_size = None
+    if re.search(r"\b(?:small|sm|chota|chhota)\b", clean_text):
+        _p_size = "Small"
+    elif re.search(r"\b(?:medium|med)\b", clean_text):
+        _p_size = "Medium"
+    elif re.search(r"\b(?:large|lg|bara|bada)\b", clean_text):
+        _p_size = "Large"
+    elif re.search(r"\b(?:xl|extra large|extralarge|family)\b", clean_text):
+        _p_size = "XL"
+    if _p_size and ("pizza" in clean_text or any(k in clean_text for k, _, _, _ in _p_flavors)):
+        if not any(x in clean_text for x in ("pizza burger", "pizza paratha", "deal", " aur ", " and ", "shawarma", "roll", "wrap", "wings", "fries")):
+            for _kw, _pid, _pname, _is_sp in _p_flavors:
+                if _kw in clean_text:
+                    _pmap = {"Small": 600, "Medium": 950, "Large": 1300, "XL": 2000} if _is_sp else {"Small": 450, "Medium": 750, "Large": 1100, "XL": 1700}
+                    _fprice = _pmap[_p_size]
+                    _fname = f"{_pname} ({_p_size})"
+                    _fid = f"{_pid}_{_p_size.lower()}"
+                    _ex = next((i for i in cart["items"] if i["id"] == _fid), None)
+                    if _ex:
+                        _ex["quantity"] += 1
+                    else:
+                        cart["items"].append({"id": _fid, "name": _fname, "price": _fprice, "quantity": 1})
+                    cart.pop("pending_pizza", None)
+                    cart.pop("browsing_category", None)
+                    cart["step"] = "ask_upsell"
+                    await save_cart(phone_number, cart)
+                    history = await get_history(phone_number)
+                    history.append({"role": "user", "parts": [{"text": message_text}]})
+                    _reply = f"Aapne *{_fname}* (Rs. {_fprice:,}) add kar diya hai! ✅ Kya aap kuch aur add karna chahenge? 😊"
+                    history.append({"role": "model", "parts": [{"text": _reply}]})
+                    await save_history(phone_number, history)
+                    return {"text": _reply, "send_menu_images": False, "order_confirmed": False}
+
     # 0f. Fast-path: Pizza Menu Inquiry (<0.01s)
     pizza_req_words = [
         "pizza", "pizzas", "pizza chahiye", "pizza chiye", "pizzas chahiye",
